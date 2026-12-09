@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Gym companion</title>
+<style>
+:root{
+  --bg:#f6f5f2;--card:#fff;--ink:#17191c;--mute:#5f646b;--line:#e4e2dc;--soft:#eeece7;
+  --acc:#0f6e64;--acc-ink:#fff;--acc-soft:#dcefeb;--warn:#a2480f;--warn-soft:#fbe9dc;--bad:#b3261e;
+  --sec:#9cc9c1;--r:14px;--tap:48px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121314;--card:#1c1e20;--ink:#eceae5;--mute:#a0a5ab;--line:#2c2f32;--soft:#25282b;
+  --acc:#4fc1b0;--acc-ink:#062420;--acc-soft:#173a35;--warn:#f0a36b;--warn-soft:#3a2617;--bad:#ff8a80;--sec:#2f6b62;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:12px 14px 24px}
+h1{font-size:26px;margin:6px 0 2px;letter-spacing:-.02em}
+h2{font-size:17px;margin:22px 0 8px}
+h3{font-size:15px;margin:0 0 4px}
+p{margin:6px 0}
+.mute{color:var(--mute)} .small{font-size:13px} .num{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+button,.btn{font:inherit;border:0;border-radius:12px;min-height:var(--tap);padding:0 16px;background:var(--soft);color:var(--ink);cursor:pointer;font-weight:600}
+button:active{transform:scale(.98)}
+.primary{background:var(--acc);color:var(--acc-ink)}
+.ghost{background:transparent;color:var(--acc);padding:0 8px}
+.danger{color:var(--bad)}
+.block{width:100%}
+.chip{min-height:38px;padding:0 13px;border-radius:999px;font-weight:500;font-size:15px;background:var(--soft)}
+.chip.on{background:var(--acc);color:var(--acc-ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:var(--tap);padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.search{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0}
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);min-height:56px;cursor:pointer}
+.item:last-child{border-bottom:0}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);font-weight:600}
+.tag.acc{background:var(--acc-soft);color:var(--acc)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.stepper{display:grid;grid-template-columns:var(--tap) 1fr var(--tap);gap:6px;align-items:center}
+.stepper button{padding:0;font-size:22px}
+.stepper input{text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.field{margin:12px 0}
+.field label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+#tabs button{flex:1;background:none;border-radius:0;min-height:56px;font-size:11px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#tabs button svg{width:24px;height:24px}
+#tabs button.on{color:var(--acc)}
+#timerbar{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:21;display:none;max-width:544px;margin:0 auto}
+#timerbar .card{display:flex;align-items:center;gap:8px;margin:0;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#timerbar .t{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;min-width:74px}
+#timerbar.done .card{background:var(--acc);color:var(--acc-ink)}
+#timerbar button{min-height:40px;padding:0 10px}
+#sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none;align-items:flex-end;justify-content:center}
+#sheet{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+#toast{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:40;display:none;max-width:536px;margin:0 auto}
+#toast .card{display:flex;align-items:center;gap:10px;margin:0;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+#toast.ok .card{border-color:var(--acc)} #toast.err .card{border-color:var(--bad)}
+.check{width:12px;height:12px;border-radius:50%;flex:none}
+.prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.prog>i{display:block;height:100%;background:var(--acc)}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:15px;font-weight:800}
+.ck.done{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ck.part{border-color:var(--acc);color:var(--acc)}
+.ck.skip{opacity:.4}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv dt{color:var(--mute)} .kv dd{margin:0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bar{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:8px;font-size:14px;margin:5px 0}
+.bar .tr{height:14px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.bar .p{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+.bar .s{position:absolute;top:0;bottom:0;background:var(--sec)}
+.empty{text-align:center;padding:24px 10px;color:var(--mute)}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.hidden{display:none!important}
+svg.chart text{fill:var(--mute);font-size:11px}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:10px}
+.ref{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ref .num{font-size:15px}
+.notice.neutral{background:var(--soft);color:var(--ink)}
+.tag.sec{background:var(--sec);color:var(--ink)}
+#toast.warn .card{border-color:var(--warn)}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* touch targets: 44 × 44 CSS px minimum for everything tappable */
+.chip{min-height:44px;min-width:44px}
+.ghost{min-height:44px;min-width:44px}
+#timerbar button{min-height:44px;min-width:44px}
+.stepper{grid-template-columns:52px 1fr 52px}
+.stepper input,.stepper button{min-height:52px}
+summary{min-height:44px;display:flex;align-items:center}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rate .chip{padding:0 4px;font-size:13px;justify-content:center}
+.sheetbar{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:8px;border-top:1px solid var(--line)}
+.sheetbar button{min-height:56px;font-size:17px}
+.sheetbar .primary{flex:1}
+.refs{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.ref{padding:6px 8px}
+.field{margin:8px 0}
+table.cmp{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}
+table.cmp td,table.cmp th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.cmp td:first-child,table.cmp th:first-child{text-align:left}
+.grid2 .stepper{grid-template-columns:44px 1fr 44px;gap:4px}
+.grid2 .stepper input{font-size:21px;padding:0 2px;min-width:0}
+
+</style>
+</head>
+<body>
+<main id="view" aria-live="polite"><p style="padding:20px">Loading…</p></main>
+<div id="timerbar"></div>
+<div id="toast" role="status"></div>
+<div id="sheetwrap"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<nav id="tabs" aria-label="Sections"></nav>
+<script>
+'use strict';
+/* catalogue.js: muscle groups, movement patterns and the default exercise catalogue.
+   Defaults are editable starting points. No personal training records live here. */
+/* ---------- muscle groups & patterns ---------- */
+const GROUPS = {chest:'Chest', shoulders:'Shoulders', back:'Back', traps:'Traps', biceps:'Biceps', triceps:'Triceps', quads:'Quads', hamstrings:'Hamstrings', glutes:'Glutes', calves:'Calves', core:'Core', forearms:'Forearms', cardio:'Cardio'};
+const BROWSE = [
+  ['chest','Chest',['chest']], ['shoulders','Shoulders',['shoulders']], ['back','Back and traps',['back','traps']],
+  ['biceps','Biceps',['biceps']], ['triceps','Triceps',['triceps']], ['legs','Legs',['quads','hamstrings','calves']],
+  ['glutes','Glutes',['glutes']], ['core','Core',['core']], ['cardio','Cardio',['cardio']]];
+const PATTERNS = {horizontal_push:'Horizontal press', incline_push:'Incline press', vertical_push:'Overhead press', chest_fly:'Chest fly', lateral_raise:'Lateral raise', rear_delt:'Rear delt / reverse fly', vertical_pull:'Vertical pull', horizontal_pull:'Row', shrug:'Shrug', elbow_flexion:'Curl', elbow_extension:'Triceps extension', squat:'Squat / leg press', knee_extension:'Knee extension', knee_flexion:'Knee flexion', hip_hinge:'Hip hinge', hip_extension:'Hip thrust', calf:'Calf raise', trunk_flexion:'Trunk flexion', cardio:'Cardio'};
+const PUSH = new Set(['horizontal_push','incline_push','vertical_push','chest_fly','lateral_raise','elbow_extension']);
+const PULL = new Set(['vertical_pull','horizontal_pull','rear_delt','shrug','elbow_flexion']);
+const LOWER = new Set(['quads','hamstrings','glutes','calves']);
+const CONV = {per_db:'Weight is per dumbbell', single_db:'Weight is the single dumbbell', stack:'Machine stack weight', total:'Total weight'};
+const EQUIP = {dumbbell:'Dumbbells', machine:'Machine', cable:'Cable', cardio:'Cardio machine'};
+
+/* ---------- seed catalogue ----------
+   Defaults are editable starting points, not targets. */
+function E(o) { return Object.assign({updatedAt:'2026-12-01T00:00:00', loads:null, incrConfirmed:false, maxPct:10, secondary:[], aliases:[], alts:[], settings:'', cues:'', mistakes:'', notes:'', perSide:false, proposed:false, cardio:false, incr:2, conv:'per_db', custom:false}, o); }
+const SEED = [
+ E({id:'db_flat_press', name:'Flat dumbbell chest press', aliases:['dumbbell bench press','flat db press'], primary:'chest', secondary:['triceps','shoulders'], equipment:'dumbbell', station:'bench_flat', pattern:'horizontal_push', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:150, alts:['conv_chest_press','db_incline_press','db_decline_press'],
+   cues:'Shoulder blades pinned back and down. Lower under control until the dumbbells are level with your chest, forearms vertical. Press up and slightly in.', mistakes:'Flaring elbows to 90°; bouncing at the bottom; losing the arch in the upper back.'}),
+ E({id:'db_incline_press', name:'Incline dumbbell chest press', aliases:['incline db press'], primary:'chest', secondary:['shoulders','triceps'], equipment:'dumbbell', station:'bench_adj', pattern:'incline_push', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, alts:['db_flat_press','conv_chest_press','conv_shoulder_press'],
+   cues:'Bench at roughly 30°. Lower to the upper chest with elbows about 45° from your body.', mistakes:'Bench too steep (turns it into a shoulder press); short range of motion.'}),
+ E({id:'db_decline_press', name:'Decline dumbbell chest press', primary:'chest', secondary:['triceps','shoulders'], equipment:'dumbbell', station:'bench_adj', pattern:'horizontal_push', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, settings:'', alts:['db_flat_press','conv_chest_press'],
+   cues:'Hook feet securely. Lower to the lower chest.', mistakes:'Getting into position with heavy dumbbells unsafely; rushing the eccentric.'}),
+ E({id:'conv_chest_press', name:'Converging chest press', aliases:['chest press machine'], primary:'chest', secondary:['triceps','shoulders'], equipment:'machine', station:'conv_chest', pattern:'horizontal_push', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, incr:5, conv:'stack', alts:['db_flat_press','db_incline_press'],
+   cues:'Seat so handles line up with mid-chest. Press out and together; control the return.', mistakes:'Shoulders rolling forward at the end; letting the stack crash.'}),
+ E({id:'pec_deck', name:'Pec deck', primary:'chest', secondary:['shoulders'], equipment:'machine', station:'pec_deck', pattern:'chest_fly', w:null, reps:null, repMin:10, repMax:15, sets:3, rest:90, incr:5, conv:'stack', alts:['pec_fly','db_flat_press'],
+   cues:'Slight bend in the elbows, fixed throughout. Squeeze at the midline for a beat.', mistakes:'Turning it into a press by bending the elbows; going too far back at the start.'}),
+ E({id:'pec_fly', name:'Pec fly', primary:'chest', secondary:['shoulders'], equipment:'machine', station:'pec_fly', pattern:'chest_fly', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:90, incr:5, conv:'stack', alts:['pec_deck','db_flat_press'],
+   cues:'Arms soft, chest up, bring handles together in an arc.', mistakes:'Using momentum; shrugging.'}),
+ E({id:'conv_shoulder_press', name:'Converging shoulder press', aliases:['shoulder press machine'], primary:'shoulders', secondary:['triceps'], equipment:'machine', station:'conv_shoulder', pattern:'vertical_push', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, incr:5, conv:'stack', alts:['db_incline_press','db_lateral_raise'],
+   cues:'Handles start around chin height. Press overhead without locking out hard; ribs down.', mistakes:'Arching the lower back; partial reps.'}),
+ E({id:'db_lateral_raise', name:'Dumbbell lateral raise', aliases:['side raise','lateral raises'], primary:'shoulders', equipment:'dumbbell', station:'dumbbells', pattern:'lateral_raise', w:null, reps:null, repMin:10, repMax:15, sets:3, rest:90, alts:['conv_shoulder_press'],
+   cues:'Lead with the elbows, raise to shoulder height, thumbs neutral or slightly down. Slow on the way down.', mistakes:'Swinging; shrugging the traps; going too heavy.'}),
+ E({id:'reverse_pec_fly', name:'Reverse pec fly', aliases:['reverse pec deck','rear delt fly machine'], primary:'shoulders', secondary:['back','traps'], equipment:'machine', station:'pec_deck', pattern:'rear_delt', w:null, reps:null, repMin:12, repMax:15, sets:3, rest:90, incr:5, conv:'stack', alts:['db_reverse_fly','cable_face_pull'],
+   cues:'Face the pad, arms slightly bent, sweep back to shoulder line. Think "hands wide", not "squeeze shoulder blades".', mistakes:'Over-retracting so the back takes over; heavy jerky reps.'}),
+ E({id:'lat_pulldown', name:'Lat pulldown (small/medium grip)', aliases:['lat pulldown','pulldown'], primary:'back', secondary:['biceps'], equipment:'machine', station:'lat_pulldown', pattern:'vertical_pull', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, incr:5, conv:'stack', alts:['seated_row','db_single_row'],
+   cues:'Chest up, pull the bar to the upper chest by driving elbows down. Full stretch at the top.', mistakes:'Leaning far back; pulling behind the neck; cutting the top range.'}),
+ E({id:'seated_row', name:'Seated/chest-supported row', aliases:['seated row','chest supported row'], primary:'back', secondary:['biceps','shoulders'], equipment:'machine', station:'seated_row', pattern:'horizontal_pull', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, incr:5, conv:'stack', alts:['db_single_row','lat_pulldown'],
+   cues:'Chest on the pad, pull elbows back past your torso, pause briefly.', mistakes:'Jerking with the torso; shrugging.'}),
+ E({id:'db_single_row', name:'Single-arm dumbbell row', aliases:['one arm row','db row'], primary:'back', secondary:['biceps','shoulders'], equipment:'dumbbell', station:'bench_flat', pattern:'horizontal_pull', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:90, perSide:true, conv:'single_db', alts:['seated_row','lat_pulldown'],
+   notes:'Reps are per arm. Rest after both arms.', cues:'Hand and knee on the bench, flat back. Row towards the hip.', mistakes:'Rotating the torso to heave the weight; short range.'}),
+ E({id:'db_shrug', name:'Dumbbell shrugs', aliases:['shrug'], primary:'traps', equipment:'dumbbell', station:'dumbbells', pattern:'shrug', w:null, reps:null, repMin:15, repMax:25, sets:3, rest:90, alts:[],
+   cues:'Straight up towards the ears, hold one second, lower fully.', mistakes:'Rolling the shoulders; bending the elbows.'}),
+ E({id:'db_curl', name:'Dumbbell curls', aliases:['bicep curl','biceps curl'], primary:'biceps', secondary:['forearms'], equipment:'dumbbell', station:'dumbbells', pattern:'elbow_flexion', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:90, alts:['db_hammer_curl','db_decline_curl'],
+   cues:'Elbows pinned at your sides, supinate as you curl, lower slowly.', mistakes:'Swinging the torso; elbows drifting forward.'}),
+ E({id:'db_decline_curl', name:'Decline dumbbell curls', primary:'biceps', equipment:'dumbbell', station:'bench_adj', pattern:'elbow_flexion', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:90, settings:'', alts:['db_curl','db_hammer_curl'],
+   cues:'Let arms hang behind the torso for a long stretch. Curl without moving the upper arm.', mistakes:'Shoulders rolling forward to shorten the range.'}),
+ E({id:'db_hammer_curl', name:'Dumbbell hammer curls', aliases:['hammer curl'], primary:'biceps', secondary:['forearms'], equipment:'dumbbell', station:'dumbbells', pattern:'elbow_flexion', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:90, alts:['db_curl','db_decline_curl'],
+   cues:'Neutral grip, thumbs up. Same strict elbow position as curls.', mistakes:'Momentum; shortening the bottom range.'}),
+ E({id:'seated_triceps_press', name:'Seated triceps press', aliases:['triceps press machine','seated dip machine'], primary:'triceps', secondary:['chest'], equipment:'machine', station:'triceps_press', pattern:'elbow_extension', w:null, reps:null, repMin:10, repMax:15, sets:3, rest:90, incr:5, conv:'stack', alts:['cable_pushdown','overhead_cable_ext'],
+   cues:'Upright torso, elbows tucked, press down to full extension.', mistakes:'Leaning forward so the chest takes over.'}),
+ E({id:'cable_pushdown', name:'Cable rope triceps pushdown', aliases:['rope pushdown','triceps pushdown'], primary:'triceps', equipment:'cable', station:'cable', pattern:'elbow_extension', w:null, reps:null, repMin:10, repMax:15, sets:3, rest:90, incr:2.5, conv:'stack', alts:['seated_triceps_press','overhead_cable_ext'],
+   cues:'Elbows fixed at your sides, spread the rope at the bottom.', mistakes:'Elbows flaring and moving; leaning over the stack.'}),
+ E({id:'leg_press', name:'Leg press', primary:'quads', secondary:['glutes','hamstrings'], equipment:'machine', station:'leg_press', pattern:'squat', w:null, reps:null, repMin:10, repMax:12, sets:3, rest:150, incr:5, conv:'stack', alts:['goblet_squat','leg_extension'],
+   cues:'Feet shoulder-width mid-platform. Lower until hips are about to tuck, push through the whole foot.', mistakes:'Lower back lifting off the pad; locking knees hard.'}),
+ E({id:'leg_extension', name:'Leg extension', primary:'quads', equipment:'machine', station:'leg_extension', pattern:'knee_extension', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:90, incr:5, conv:'stack', settings:'', alts:['goblet_squat','leg_press'],
+   cues:'Knee joint aligned with the machine pivot. Extend fully, pause, lower slowly.', mistakes:'Kicking the weight up; lifting hips off the seat.'}),
+ E({id:'goblet_squat', name:'Goblet squat', primary:'quads', secondary:['glutes','core'], equipment:'dumbbell', station:'dumbbells', pattern:'squat', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, conv:'single_db', alts:['leg_press'],
+   notes:'Weight is the single dumbbell held at the chest.', cues:'Dumbbell held vertically at the chest, elbows inside knees at the bottom, chest tall.', mistakes:'Heels lifting; knees caving in.'}),
+ E({id:'ab_crunch_machine', name:'Machine abdominal crunch', aliases:['abdominal crunch machine','ab crunch'], primary:'core', equipment:'machine', station:'ab_crunch', pattern:'trunk_flexion', w:null, reps:null, repMin:12, repMax:20, sets:3, rest:60, incr:5, conv:'stack', alts:[],
+   cues:'Curl the ribcage towards the pelvis; exhale hard at the bottom.', mistakes:'Pulling with the arms; hip flexors doing the work.'}),
+ E({id:'db_reverse_fly', name:'Dumbbell reverse fly', aliases:['bent over reverse fly'], primary:'shoulders', secondary:['back','traps'], equipment:'dumbbell', station:'dumbbells', pattern:'rear_delt', w:null, reps:null, repMin:12, repMax:20, sets:3, rest:90, alts:['reverse_pec_fly','cable_face_pull'],
+   cues:'Hinge forward or lie chest-down on an incline bench. Sweep arms wide with soft elbows.', mistakes:'Using the traps; swinging.'}),
+ E({id:'seated_leg_curl', name:'Seated leg curl', aliases:['hamstring curl'], primary:'hamstrings', equipment:'machine', station:'leg_curl', pattern:'knee_flexion', w:null, reps:null, repMin:10, repMax:15, sets:3, rest:90, incr:5, conv:'stack', alts:['db_rdl'],
+   cues:'Thigh pad snug, curl heels under the seat, control the return.', mistakes:'Hips lifting; partial range.'}),
+ E({id:'db_rdl', name:'Dumbbell Romanian deadlift', aliases:['rdl','romanian deadlift'], primary:'hamstrings', secondary:['glutes','back'], equipment:'dumbbell', station:'dumbbells', pattern:'hip_hinge', w:null, reps:null, repMin:8, repMax:12, sets:3, rest:120, alts:['seated_leg_curl','db_hip_thrust'],
+   cues:'Soft knees, push hips back, dumbbells close to the legs. Stop when the hamstrings are stretched, back flat.', mistakes:'Rounding the back; turning it into a squat.'}),
+ E({id:'cable_face_pull', name:'Cable face pull', aliases:['face pull'], primary:'shoulders', secondary:['traps','back'], equipment:'cable', station:'cable', pattern:'rear_delt', w:null, reps:null, repMin:12, repMax:20, sets:3, rest:60, incr:2.5, conv:'stack', alts:['reverse_pec_fly','db_reverse_fly'],
+   notes:'Balances pressing volume and supports shoulder health.', cues:'Rope at face height. Pull towards the eyes, elbows high, rotate hands back.', mistakes:'Going heavy and leaning back.'}),
+ E({id:'overhead_cable_ext', name:'Overhead cable triceps extension', aliases:['overhead extension'], primary:'triceps', equipment:'cable', station:'cable', pattern:'elbow_extension', w:null, reps:null, repMin:10, repMax:15, sets:3, rest:90, incr:2.5, conv:'stack', alts:['cable_pushdown','seated_triceps_press'],
+   notes:'Trains the long head in a stretched position, which pushdowns do less well.', cues:'Face away from the stack, elbows pointing forward, extend fully overhead.', mistakes:'Elbows flaring wide; arching the back.'}),
+ E({id:'db_calf_raise', name:'Standing dumbbell calf raise', aliases:['calf raise'], primary:'calves', equipment:'dumbbell', station:'dumbbells', pattern:'calf', w:null, reps:null, repMin:12, repMax:20, sets:3, rest:60, alts:[],
+   cues:'Balls of feet on a step. Full stretch at the bottom, pause at the top.', mistakes:'Bouncing; short range.'}),
+ E({id:'db_hip_thrust', name:'Dumbbell hip thrust', aliases:['hip thrust','glute bridge'], primary:'glutes', secondary:['hamstrings'], equipment:'dumbbell', station:'bench_flat', pattern:'hip_extension', w:null, reps:null, repMin:10, repMax:15, sets:3, rest:90, conv:'single_db', alts:['db_rdl'],
+   notes:'Direct glute work.', cues:'Upper back on the bench edge, dumbbell on the hips. Drive up until thighs are level, chin tucked.', mistakes:'Over-arching the lower back at the top.'}),
+ E({id:'rower', name:'Rowing machine', aliases:['rower','erg'], primary:'cardio', equipment:'cardio', station:'rower', pattern:'cardio', cardio:true, dur:null, dist:null, level:null, rest:0, alts:['treadmill','recumbent_bike'], cues:'Legs, then body, then arms; reverse on the return.', mistakes:'Pulling with the arms first.'}),
+ E({id:'treadmill', name:'Treadmill', aliases:['run','running'], primary:'cardio', equipment:'cardio', station:'treadmill', pattern:'cardio', cardio:true, dur:null, dist:null, level:null, rest:0, alts:['rower','recumbent_bike'],
+   settings:''}),
+ E({id:'recumbent_bike', name:'Recumbent bike', aliases:['bike'], primary:'cardio', equipment:'cardio', station:'bike', pattern:'cardio', cardio:true, dur:null, dist:null, level:null, rest:0, alts:['treadmill','rower']}),
+];
+const SEED_TEMPLATES = [
+ {id:'t_upper', updatedAt:'2026-12-01T00:00:00', name:'Upper body', focus:'upper', items:['db_flat_press','lat_pulldown','conv_shoulder_press','seated_row','db_lateral_raise','db_curl','cable_pushdown']},
+ {id:'t_push', updatedAt:'2026-12-01T00:00:00', name:'Push', focus:'push', items:['db_flat_press','db_incline_press','conv_shoulder_press','db_lateral_raise','pec_deck','cable_pushdown']},
+ {id:'t_pull', updatedAt:'2026-12-01T00:00:00', name:'Pull', focus:'pull', items:['lat_pulldown','seated_row','db_single_row','reverse_pec_fly','db_shrug','db_curl','db_hammer_curl']},
+ {id:'t_legs', updatedAt:'2026-12-01T00:00:00', name:'Legs and core', focus:'legs', items:['leg_press','leg_extension','seated_leg_curl','db_rdl','db_calf_raise','ab_crunch_machine']},
+ {id:'t_full', updatedAt:'2026-12-01T00:00:00', name:'Full body', focus:'full', items:['db_flat_press','lat_pulldown','leg_press','conv_shoulder_press','seated_row','ab_crunch_machine']},
+ {id:'t_chest_arms', updatedAt:'2026-12-01T00:00:00', name:'Chest and arms', focus:'chest_arms', items:['db_flat_press','conv_chest_press','pec_deck','db_curl','seated_triceps_press','db_hammer_curl','cable_pushdown']},
+ {id:'t_express', updatedAt:'2026-12-01T00:00:00', name:'Express (20–30 min)', focus:'express', items:['conv_chest_press','lat_pulldown','conv_shoulder_press','leg_press']},
+ {id:'t_recovery', updatedAt:'2026-12-01T00:00:00', name:'Recovery day', focus:'recovery', items:['recumbent_bike','treadmill']},
+];
+
+'use strict';
+/* core.js: storage, data model, validation, import/export and analysis.
+   Nothing here renders HTML. Every write goes through tx(), which either commits
+   completely or not at all. */
+
+const APP_VERSION = '2.1.0';
+const SCHEMA = 2;          // IndexedDB version
+const BACKUP_FORMAT = 2;   // JSON backup format
+const params = new URLSearchParams(location.search);
+const DB_NAME = params.get('db') === 'test' ? 'gym-companion-TEST' : 'gym-companion';
+const IS_TEST = DB_NAME.endsWith('TEST');
+
+/* ---------- utilities ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+function localISO(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+const stampNow = () => localISO() + '.' + pad(new Date().getMilliseconds() % 100) + Math.random().toString(36).slice(2, 5);
+const dayOf = ts => ts.slice(0, 10);
+const today = () => localISO().slice(0, 10);
+function parseLocal(ts) { const [d, t = '00:00:00'] = ts.split('T'); const [y, m, dd] = d.split('-').map(Number); const [h, mi, s = 0] = t.split(':').map(Number); return new Date(y, m-1, dd, h, mi, Math.floor(s)); }
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDay(d) { const x = parseLocal(d + 'T00:00:00'); return `${DAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear()}`; }
+const fmtDayShort = d => fmtDay(d).slice(0, -5);
+const fmtTime = ts => ts.slice(11, 16);
+const daysBetween = (a, b) => Math.round((parseLocal(b + 'T12:00:00') - parseLocal(a + 'T12:00:00')) / 864e5);
+function addDays(d, n) { const x = parseLocal(d + 'T12:00:00'); x.setDate(x.getDate() + n); return localISO(x).slice(0, 10); }
+function weekStart(d) { const x = parseLocal(d + 'T12:00:00'); return addDays(d, -((x.getDay() + 6) % 7)); }
+const fmtKg = w => (w == null || w === '') ? '–' : (Math.round(w * 100) / 100).toString();
+function fmtSecs(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s/60)}:${pad(s%60)}`; }
+const restLabel = s => s % 60 === 0 ? `${s/60} min` : `${fmtSecs(s)} min`;
+const num = v => { if (v == null) return null; const s = String(v).trim().replace(',', '.'); if (s === '') return null; const n = Number(s); return Number.isFinite(n) ? n : NaN; };
+const listify = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* Checks the calendar itself (no 31 February, no 24:00) instead of trusting Date to normalise. */
+function isTs(ts) {
+  if (typeof ts !== 'string') return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(ts); if (!m) return false;
+  const [y, mo, d, h, mi, se] = m.slice(1).map(Number);
+  if (y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || se > 59) return false;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  return d <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+}
+const isStamp = v => typeof v === 'string' && isTs(v.slice(0, 19));
+
+/* ---------- IndexedDB, including the v1 -> v2 migration ---------- */
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    if (!('indexedDB' in window)) return rej(new Error('This browser has no IndexedDB, so nothing can be stored.'));
+    const r = indexedDB.open(DB_NAME, SCHEMA);
+    r.onupgradeneeded = e => {
+      const d = r.result, t = r.transaction, old = e.oldVersion;
+      if (old < 1) {
+        const rs = d.createObjectStore('records', {keyPath:'id'}); rs.createIndex('ts','ts'); rs.createIndex('ex','exerciseId');
+        for (const n of ['exercises','sessions','templates']) d.createObjectStore(n, {keyPath:'id'});
+        d.createObjectStore('meta', {keyPath:'key'});
+      }
+      if (old < 2) {
+        const tomb = d.createObjectStore('tombstones', {keyPath:'id'});
+        const recs = t.objectStore('records');
+        if (!recs.indexNames.contains('session')) recs.createIndex('session','sessionId');
+        if (old >= 1) migrateV1(d, t, tomb);
+      }
+    };
+    r.onsuccess = () => {
+      const d = r.result;
+      d.onversionchange = () => { d.close(); window.dispatchEvent(new CustomEvent('gym-db-closed')); };
+      res(d);
+    };
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('An older copy of the app is open in another window and is blocking the upgrade. Close it, then reopen this one.'));
+  });
+}
+function migrateV1(d, t, tomb) {
+  const now = localISO(), td = today(), log = {from:1, to:2, at:now, records:0, sessions:0, tombstones:0};
+  t.objectStore('records').openCursor().onsuccess = e => {
+    const c = e.target.result; if (!c) return;
+    const r = c.value; c.update({...r, sessionId:r.sessionId ?? null, slotId:r.slotId ?? null, rev:r.rev || 1}); log.records++; c.continue();
+  };
+  if (d.objectStoreNames.contains('trash')) {
+    t.objectStore('trash').openCursor().onsuccess = e => {
+      const c = e.target.result; if (!c) { d.deleteObjectStore('trash'); return; }
+      const {deletedAt, ...rec} = c.value; tomb.put({id:rec.id, deletedAt:deletedAt || now, record:{...rec, rev:rec.rev || 1}}); log.tombstones++; c.continue();
+    };
+  }
+  const ss = t.objectStore('sessions');
+  ss.openCursor().onsuccess = e => {
+    const c = e.target.result;
+    if (!c) { t.objectStore('meta').put({key:'migration-v2', value:log}); return; }
+    const o = c.value;
+    if (Array.isArray(o.items)) {
+      const date = o.id;
+      const s = {id:'sess-' + date, name:o.name || 'Workout', templateId:null, focus:o.focus || null, startedAt:o.startedAt || date + 'T00:00:00',
+        finishedAt: date < td ? date + 'T23:59:59' : (o.finishedAt || null), needsLink:date, updatedAt:now, rev:1,
+        slots:o.items.map((it, i) => ({id:it.key || uid(), order:i, objective:it.objective, originalExerciseId:it.originalId || it.exerciseId, exerciseId:it.exerciseId,
+          target:{weight:it.weight ?? null, reps:it.reps ?? null, sets:it.sets ?? 3, dur:it.dur ?? null}, skipped:!!it.skipped, swaps:[]}))};
+      c.delete(); ss.put(s); log.sessions++;
+    }
+    c.continue();
+  };
+}
+
+/* One transaction. body(t, ctx) issues requests; ctx.fail(msg) aborts with a readable error. */
+function tx(stores, mode, body) {
+  return new Promise((res, rej) => {
+    let t; try { t = db.transaction(stores, mode); } catch (e) { return rej(e); }
+    const ctx = {result:undefined, err:null, fail(msg) { this.err = new Error(msg); try { t.abort(); } catch (e) {} }};
+    t.oncomplete = () => res(ctx.result);
+    t.onabort = () => rej(ctx.err || t.error || new Error('The write was cancelled by the browser (storage may be full).'));
+    try { body(t, ctx); } catch (e) { ctx.err = e; try { t.abort(); } catch (x) {} }
+  });
+}
+const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const getAll = s => rq(db.transaction(s).objectStore(s).getAll());
+const getOne = (s, k) => rq(db.transaction(s).objectStore(s).get(k));
+async function metaGet(k, d = null) { const m = await getOne('meta', k); return m ? m.value : d; }
+const metaSet = (k, v) => tx(['meta'], 'readwrite', t => t.objectStore('meta').put({key:k, value:v}));
+
+/* ---------- cross-window coordination ---------- */
+const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('gym:' + DB_NAME) : null;
+function announce(what) { try { chan && chan.postMessage({what, at:Date.now()}); } catch (e) {} }
+
+/* ---------- state cache (always re-read from IndexedDB) ---------- */
+const S = {records:[], ex:new Map(), templates:[], sessions:[], session:null, tombstones:[], prefs:{}, busy:new Set(), unavailable:new Set(), lastBackup:null,
+  tab:'today', sub:null, filter:{q:'', group:null, equip:null}, readiness:{time:null, energy:'ok', sore:[]}, choice:null, progWeek:null, otherWindow:false, persist:null};
+const DEFAULT_PREFS = {nativeTimer:false, shortcutName:'Gym rest', weeklyTargets:null};
+async function reload() {
+  const [records, ex, templates, sessions, tomb, meta] = await Promise.all(['records','exercises','templates','sessions','tombstones','meta'].map(getAll));
+  S.records = records.sort((a, b) => b.ts.localeCompare(a.ts) || b.createdAt?.localeCompare(a.createdAt || '') || 0);
+  S.ex = new Map(ex.map(e => [e.id, e]));
+  S.templates = templates.sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
+  S.sessions = sessions.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  S.session = S.sessions.find(s => !s.finishedAt) || null;
+  S.tombstones = tomb.sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
+  const m = Object.fromEntries(meta.map(x => [x.key, x.value]));
+  S.prefs = {...DEFAULT_PREFS, ...(m.prefs || {})}; S.hasPrefs = !!m.prefs;
+  S.safety = m['safety-backup'] ? {at:m['safety-backup'].at} : null;
+  S.busy = new Set(m.busy && m.busy.day === today() ? m.busy.ids : []);
+  S.unavailable = new Set(m.unavailable || []);
+  S.lastBackup = m.lastBackup || null;
+}
+
+/* ---------- validation ---------- */
+const RECORD_FIELDS = new Set(['id','ts','exerciseId','cardio','weight','reps','sets','durationMin','distanceM','level','notes','rating','sessionId','slotId','source','rev','createdAt','updatedAt','setup']);
+function validateRecord(r, ex) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('not a record');
+  for (const k of Object.keys(r)) if (!RECORD_FIELDS.has(k)) throw new Error(`unexpected field "${k}"`);
+  if (r.notes != null && (typeof r.notes !== 'string' || r.notes.length > 2000)) throw new Error('notes must be text under 2,000 characters');
+  if (r.setup != null && typeof r.setup !== 'string') throw new Error('setup must be text');
+  for (const k of ['sessionId','slotId','source']) if (r[k] != null && (typeof r[k] !== 'string' || !r[k])) throw new Error(`${k} must be text`);
+  if (r.slotId && !r.sessionId) throw new Error('linked to a planned exercise but not to a workout');
+  if (r.rev != null && (!Number.isInteger(r.rev) || r.rev < 1)) throw new Error('revision must be a whole number');
+  for (const k of ['createdAt','updatedAt']) if (r[k] != null && !isStamp(r[k])) throw new Error(`${k} is not a valid time`);
+  if (r.cardio != null && typeof r.cardio !== 'boolean') throw new Error('cardio flag must be true or false');
+  if (typeof r.id !== 'string' || !r.id) throw new Error('missing record id');
+  if (!ex) throw new Error(`unknown exercise "${r.exerciseId}"`);
+  if (!isTs(r.ts)) throw new Error('invalid date/time');
+  for (const k of ['weight','reps','sets','durationMin','distanceM','level']) {
+    if (r[k] !== null && r[k] !== undefined && (typeof r[k] !== 'number' || !Number.isFinite(r[k]))) throw new Error(`${k} is not a number`);
+    if (r[k] != null && r[k] < 0) throw new Error(`${k} cannot be negative`);
+  }
+  if (r.rating != null && !(r.rating in RATINGS)) throw new Error('unknown difficulty rating');
+  if (ex.cardio) {
+    if (r.weight != null || r.reps != null || r.sets != null) throw new Error('cardio entry has weight, reps or sets');
+    if (r.durationMin == null && r.distanceM == null) throw new Error('cardio needs a duration or distance');
+    if (r.durationMin != null && r.durationMin > 600) throw new Error('duration looks too long');
+  } else {
+    if (r.durationMin != null || r.distanceM != null || r.level != null) throw new Error('strength entry has cardio fields');
+    if (r.weight == null) throw new Error('weight is missing (use 0 for bodyweight)');
+    if (r.weight > 500) throw new Error('weight looks too high');
+    if (!Number.isInteger(r.reps) || r.reps < 1 || r.reps > 200) throw new Error('reps must be a whole number from 1 to 200');
+    if (!Number.isInteger(r.sets) || r.sets < 1 || r.sets > 20) throw new Error('sets must be a whole number from 1 to 20');
+  }
+  return true;
+}
+function validateSession(sx, exMap = S.ex) {
+  const e = [];
+  if (!sx || typeof sx !== 'object' || typeof sx.id !== 'string' || !sx.id) return ['workout has no id'];
+  if (typeof sx.name !== 'string' || !sx.name.trim()) e.push('workout has no name');
+  if (!isTs(sx.startedAt)) e.push('invalid start time');
+  if (sx.finishedAt != null && (!isTs(sx.finishedAt) || sx.finishedAt < sx.startedAt)) e.push('invalid finish time');
+  if (sx.rev != null && (!Number.isInteger(sx.rev) || sx.rev < 1)) e.push('invalid revision');
+  if (!Array.isArray(sx.slots)) return e.concat('slot list missing');
+  const ids = new Set();
+  sx.slots.forEach((sl, i) => {
+    const n = `planned exercise ${i + 1}`;
+    if (!sl || typeof sl.id !== 'string' || !sl.id) return e.push(`${n} has no id`);
+    if (ids.has(sl.id)) e.push(`${n} repeats an id`); ids.add(sl.id);
+    if (!exMap.has(sl.exerciseId)) e.push(`${n}: unknown exercise "${sl.exerciseId}"`);
+    if (sl.originalExerciseId != null && !exMap.has(sl.originalExerciseId)) e.push(`${n}: unknown original exercise`);
+    const t = sl.target || {};
+    if (!Number.isInteger(t.sets) || t.sets < 1 || t.sets > 20) e.push(`${n}: planned sets must be 1 to 20`);
+    for (const k of ['weight','reps','dur']) if (t[k] != null && (typeof t[k] !== 'number' || !(t[k] >= 0))) e.push(`${n}: planned ${k} is invalid`);
+    if (sl.swaps != null && !Array.isArray(sl.swaps)) e.push(`${n}: swap history is malformed`);
+  });
+  return e;
+}
+/* Is this time inside the workout? Allows 15 minutes before the start. */
+function fitsSession(sx, ts) {
+  if (!sx || !isTs(ts)) return false;
+  const start = localISO(new Date(parseLocal(sx.startedAt) - 15 * 60000));
+  if (ts < start) return false;
+  if (sx.finishedAt) return ts <= sx.finishedAt;
+  return ts <= localISO(new Date(Date.now() + 10 * 60000));
+}
+const RATINGS = {too_easy:'Too easy', ok:'Appropriate', challenging:'Challenging', too_heavy:'Too heavy'};
+
+function validateExercise(ex, all = [...S.ex.values()]) {
+  const errs = [], int = v => Number.isInteger(v);
+  if (!ex.id || !/^[a-z0-9_]+$/.test(ex.id)) errs.push('Internal id is invalid.');
+  if (!ex.name || !ex.name.trim()) errs.push('Name is required.');
+  if (ex.name && ex.name.length > 80) errs.push('Name is too long.');
+  if (!GROUPS[ex.primary]) errs.push('Choose a primary muscle.');
+  if (!PATTERNS[ex.pattern]) errs.push('Choose a movement.');
+  if (!EQUIP[ex.equipment]) errs.push('Choose the equipment.');
+  for (const g of ex.secondary || []) { if (!GROUPS[g]) errs.push(`Unknown muscle "${g}".`); if (g === ex.primary) errs.push('A secondary muscle repeats the primary.'); }
+  const taken = new Map();
+  for (const o of all) if (o.id !== ex.id) for (const n of [o.name, ...(o.aliases || [])]) taken.set(String(n).trim().toLowerCase(), o.name);
+  const mine = [ex.name, ...(ex.aliases || [])].map(n => String(n || '').trim().toLowerCase()).filter(Boolean);
+  for (const n of mine) if (taken.has(n)) errs.push(`"${n}" is already used by ${taken.get(n)}.`);
+  if (new Set(mine).size !== mine.length) errs.push('A name or alias is repeated.');
+  for (const a of ex.alts || []) { if (a === ex.id) errs.push('An exercise cannot be its own alternative.'); else if (!all.some(o => o.id === a)) errs.push(`Alternative "${a}" does not exist.`); }
+  if (!ex.cardio) {
+    if (!int(ex.repMin) || ex.repMin < 1 || ex.repMin > 100) errs.push('Rep min must be a whole number from 1 to 100.');
+    if (!int(ex.repMax) || ex.repMax < ex.repMin || ex.repMax > 200) errs.push('Rep max must be a whole number no lower than rep min.');
+    if (!int(ex.sets) || ex.sets < 1 || ex.sets > 10) errs.push('Default sets must be 1 to 10.');
+    if (ex.reps != null && (!int(ex.reps) || ex.reps < 1 || ex.reps > 200)) errs.push('Default reps must be a whole number.');
+    if (ex.w != null && (typeof ex.w !== 'number' || ex.w < 0 || ex.w > 500)) errs.push('Default weight must be 0 to 500 kg.');
+    if (typeof ex.incr !== 'number' || !(ex.incr > 0) || ex.incr > 50) errs.push('Weight step must be above 0 and at most 50 kg.');
+    if (!CONV[ex.conv]) errs.push('Say what the weight means.');
+    if (ex.loads != null) { if (!Array.isArray(ex.loads) || ex.loads.some(x => typeof x !== 'number' || !(x >= 0) || x > 500)) errs.push('Available loads must be a list of weights in kg.'); else if (new Set(ex.loads).size !== ex.loads.length) errs.push('Available loads contain a repeat.'); }
+    if (ex.incrConfirmed != null && typeof ex.incrConfirmed !== 'boolean') errs.push('Step confirmation must be yes or no.');
+    if (ex.maxPct != null && (typeof ex.maxPct !== 'number' || ex.maxPct < 1 || ex.maxPct > 50)) errs.push('Maximum increase must be 1 to 50%.');
+  }
+  if (typeof ex.rest !== 'number' || ex.rest < 0 || ex.rest > 900) errs.push('Rest must be 0 to 900 seconds.');
+  return errs;
+}
+
+/* ---------- record writes ---------- */
+function signature(r) { return [r.ts, r.exerciseId, r.weight ?? '', r.reps ?? '', r.sets ?? '', r.durationMin ?? '', r.distanceM ?? '', r.level ?? ''].join('|'); }
+let saving = false;
+/* Create: idempotent on id. Returns {status:'saved'|'duplicate'|'busy', rec}. Never reports saved unless read back. */
+async function createRecord(input) {
+  if (saving) return {status:'busy'};
+  saving = true;
+  try {
+    const ex = S.ex.get(input.exerciseId);
+    const now = stampNow();
+    const rec = {notes:'', rating:null, sessionId:null, slotId:null, source:'app', setup:ex?.settings || '', ...input, cardio:!!ex?.cardio, rev:1, createdAt:now, updatedAt:now};
+    validateRecord(rec, ex);
+    let unlinked = null;
+    const status = await tx(['records','tombstones','sessions'], 'readwrite', (t, c) => {
+      t.objectStore('tombstones').get(rec.id).onsuccess = e => { if (e.target.result) return c.fail('This entry was deleted; it cannot be saved again under the same id.'); };
+      const s = t.objectStore('records');
+      const store = () => s.get(rec.id).onsuccess = e => { if (e.target.result) { c.result = 'duplicate'; return; } s.put(rec); c.result = 'saved'; };
+      if (!rec.sessionId) return store();
+      t.objectStore('sessions').get(rec.sessionId).onsuccess = e => {
+        const sx = e.target.result;
+        const why = !sx ? 'the workout no longer exists' : !fitsSession(sx, rec.ts) ? 'its time is outside the workout' : (rec.slotId && !sx.slots.some(x => x.id === rec.slotId)) ? 'that planned exercise was removed' : null;
+        if (why) { unlinked = why; if (!sx || !fitsSession(sx, rec.ts)) rec.sessionId = null; rec.slotId = null; }
+        store();
+      };
+    });
+    const check = await getOne('records', rec.id);
+    if (!check) throw new Error('The entry could not be read back after saving.');
+    if (status === 'saved' && check.updatedAt !== now) throw new Error('The stored entry does not match what was saved.');
+    announce('records');
+    return {status, rec:check, unlinked:status === 'saved' ? unlinked : null};
+  } finally { saving = false; }
+}
+/* Update with a revision check, so a stale form in another window cannot overwrite newer data. */
+async function updateRecord(rec, expectedRev) {
+  const ex = S.ex.get(rec.exerciseId);
+  const now = stampNow();
+  const out = await tx(['records','sessions'], 'readwrite', (t, c) => {
+    const s = t.objectStore('records');
+    s.get(rec.id).onsuccess = e => {
+      const cur = e.target.result;
+      if (!cur) return c.fail('This entry no longer exists. It may have been deleted in another window.');
+      if (cur.rev !== expectedRev) return c.fail('This entry was changed in another window. Close this form and open it again.');
+      const next = {...cur, ...rec, cardio:!!ex?.cardio, rev:cur.rev + 1, createdAt:cur.createdAt, updatedAt:now};
+      try { validateRecord(next, ex); } catch (err) { return c.fail(err.message); }
+      const finish = () => { s.put(next); c.result = next; };
+      if (!next.sessionId || (next.sessionId === cur.sessionId && next.slotId === cur.slotId && next.ts === cur.ts)) return finish();
+      t.objectStore('sessions').get(next.sessionId).onsuccess = e2 => {
+        const sx = e2.target.result;
+        if (!sx) return c.fail('That workout no longer exists.');
+        if (next.slotId && !sx.slots.some(x => x.id === next.slotId)) return c.fail('That planned exercise is no longer in the workout.');
+        if (!fitsSession(sx, next.ts)) return c.fail('The entry time is outside that workout. Change the time or remove it from the workout.');
+        finish();
+      };
+    };
+  });
+  const check = await getOne('records', rec.id);
+  if (!check || check.updatedAt !== now) throw new Error('The change could not be read back after saving.');
+  announce('records');
+  return out;
+}
+async function deleteRecord(id, expectedRev = null) {
+  const out = await tx(['records','tombstones'], 'readwrite', (t, c) => {
+    const s = t.objectStore('records');
+    s.get(id).onsuccess = e => {
+      const cur = e.target.result; if (!cur) return c.fail('This entry has already been deleted.');
+      if (expectedRev != null && cur.rev !== expectedRev) return c.fail('This entry was changed in another window. Reopen it before deleting.');
+      t.objectStore('tombstones').put({id, deletedAt:stampNow(), record:cur}); s.delete(id); c.result = cur;
+    };
+  });
+  announce('records'); return out;
+}
+async function restoreRecord(id) {
+  const out = await tx(['records','tombstones'], 'readwrite', (t, c) => {
+    const ts = t.objectStore('tombstones');
+    ts.get(id).onsuccess = e => {
+      const tb = e.target.result; if (!tb) return c.fail('Nothing to restore.');
+      t.objectStore('records').get(id).onsuccess = e2 => {
+        if (e2.target.result) return c.fail('An entry with this id already exists.');
+        const rec = {...tb.record, rev:(tb.record.rev || 1) + 1, updatedAt:stampNow()};
+        t.objectStore('records').put(rec); ts.delete(id); c.result = rec;
+      };
+    };
+  });
+  announce('records'); return out;
+}
+
+/* ---------- sessions and slots ---------- */
+async function putNewSession(sess) {
+  await tx(['sessions'], 'readwrite', (t, c) => {
+    const s = t.objectStore('sessions');
+    s.getAll().onsuccess = e => {
+      const open = e.target.result.find(x => !x.finishedAt);
+      if (open) return c.fail(`"${open.name}" is still open. Finish it before starting another.`);
+      s.put(sess);
+    };
+  });
+  announce('sessions');
+}
+/* Mutate a session atomically. The mutator receives a copy; revision mismatch fails. */
+async function updateSession(id, expectedRev, mutate) {
+  const out = await tx(['sessions'], 'readwrite', (t, c) => {
+    const s = t.objectStore('sessions');
+    s.get(id).onsuccess = e => {
+      const cur = e.target.result;
+      if (!cur) return c.fail('This workout no longer exists.');
+      if (expectedRev != null && cur.rev !== expectedRev) return c.fail('This workout was changed in another window. The screen has been refreshed; please try again.');
+      const next = structuredClone(cur);
+      try { mutate(next); } catch (err) { return c.fail(err.message); }
+      next.rev = cur.rev + 1; next.updatedAt = stampNow(); s.put(next); c.result = next;
+    };
+  });
+  announce('sessions'); return out;
+}
+function makeSlot(exId, order, opts = {}) {
+  const ex = S.ex.get(exId), sg = suggestion(ex);
+  return {id:uid(), order, objective:ex.pattern, originalExerciseId:exId, exerciseId:exId, skipped:false, swaps:[],
+    target:{weight:ex.cardio ? null : (sg.weight ?? null), reps:ex.cardio ? null : (sg.reps ?? null), sets:ex.cardio ? 1 : (opts.sets || sg.sets || 3), dur:ex.cardio ? (sg.dur ?? null) : null}};
+}
+function substituteSlot(slot, newExId) {
+  const ex = S.ex.get(newExId); if (!ex) throw new Error('Unknown exercise.');
+  const sg = suggestion(ex);
+  slot.swaps.push({from:slot.exerciseId, to:newExId, at:localISO()});
+  slot.exerciseId = newExId;
+  slot.target = {...slot.target, weight:ex.cardio ? null : (sg.weight ?? null), reps:ex.cardio ? null : (sg.reps ?? null), dur:ex.cardio ? (sg.dur ?? null) : null};
+  if (ex.cardio) slot.target.sets = 1;
+}
+/* Progress comes only from records explicitly linked to a slot. */
+function slotProgress(sess) {
+  const recs = S.records.filter(r => r.sessionId === sess.id);
+  const slots = sess.slots.slice().sort((a, b) => a.order - b.order).map(sl => {
+    const logged = recs.filter(r => r.slotId === sl.id).sort((a, b) => a.ts.localeCompare(b.ts));
+    const done = logged.reduce((a, r) => a + (r.cardio ? 1 : r.sets), 0);
+    const status = sl.skipped ? 'skip' : done >= sl.target.sets ? 'done' : done > 0 ? 'part' : 'todo';
+    return {...sl, logged, done, status};
+  });
+  const active = slots.filter(s => !s.skipped);
+  return {slots, extra:recs.filter(r => !r.slotId || !sess.slots.some(s => s.id === r.slotId)),
+    total:active.reduce((a, s) => a + s.target.sets, 0), done:active.reduce((a, s) => a + Math.min(s.done, s.target.sets), 0)};
+}
+/* Open, unskipped, unfinished slots in the open workout doing exactly this exercise. */
+function slotCandidates(exId) {
+  if (!S.session) return [];
+  return slotProgress(S.session).slots.filter(x => x.exerciseId === exId && x.status !== 'done' && x.status !== 'skip');
+}
+/* Attach automatically only when there is exactly one candidate. */
+function autoSlotFor(exId) { const c = slotCandidates(exId); return c.length === 1 ? c[0].id : null; }
+function workouts() { // groups for history: by session where known, otherwise by day
+  const map = new Map();
+  for (const r of S.records) {
+    const key = r.sessionId && S.sessions.some(s => s.id === r.sessionId) ? r.sessionId : 'day-' + dayOf(r.ts);
+    if (!map.has(key)) map.set(key, {key, session:S.sessions.find(s => s.id === r.sessionId) || null, records:[]});
+    map.get(key).records.push(r);
+  }
+  return [...map.values()].map(w => ({...w, start:w.records[w.records.length - 1].ts, end:w.records[0].ts})).sort((a, b) => b.end.localeCompare(a.end) || (b.session?.startedAt || b.start).localeCompare(a.session?.startedAt || a.start));
+}
+
+/* ---------- busy / unavailable equipment ---------- */
+async function setStation(station, state) {
+  const busy = new Set(S.busy), un = new Set(S.unavailable);
+  busy.delete(station); un.delete(station);
+  if (state === 'busy') busy.add(station); if (state === 'off') un.add(station);
+  await tx(['meta'], 'readwrite', t => { const m = t.objectStore('meta'); m.put({key:'busy', value:{day:today(), ids:[...busy]}}); m.put({key:'unavailable', value:[...un]}); });
+  announce('meta');
+}
+const stationFree = ex => !S.busy.has(ex.station) && !S.unavailable.has(ex.station);
+const stationNames = st => [...S.ex.values()].filter(e => e.station === st).map(e => e.name);
+
+/* ---------- exercises & templates ---------- */
+async function saveExerciseDef(ex, expectedUpdatedAt) {
+  const errs = validateExercise(ex); if (errs.length) throw new Error(errs.join(' '));
+  const now = stampNow();
+  await tx(['exercises'], 'readwrite', (t, c) => {
+    const s = t.objectStore('exercises');
+    s.get(ex.id).onsuccess = e => {
+      const cur = e.target.result;
+      if (cur && expectedUpdatedAt !== undefined && cur.updatedAt !== expectedUpdatedAt) return c.fail('This exercise was edited in another window. Reopen it to see the latest version.');
+      if (!cur && expectedUpdatedAt) return c.fail('This exercise no longer exists.');
+      s.put({...ex, updatedAt:now}); c.result = now;
+    };
+  });
+  announce('exercises');
+}
+async function saveTemplate(tpl) {
+  if (!tpl.name || !tpl.name.trim()) throw new Error('Template needs a name.');
+  if (tpl.items.some(id => !S.ex.has(id))) throw new Error('Template refers to an unknown exercise.');
+  await tx(['templates'], 'readwrite', t => t.objectStore('templates').put({...tpl, name:tpl.name.trim(), updatedAt:stampNow()}));
+  announce('templates');
+}
+async function deleteTemplate(id) { await tx(['templates'], 'readwrite', t => t.objectStore('templates').delete(id)); announce('templates'); }
+
+/* ---------- analysis ---------- */
+const strengthHistory = id => S.records.filter(r => r.exerciseId === id && !r.cardio && r.weight != null);
+const recsFor = id => S.records.filter(r => r.exerciseId === id);
+const lastRec = id => S.records.find(r => r.exerciseId === id);
+
+/* Next weight the equipment really offers. Explicit load lists win; otherwise only a
+   confirmed step is used. Unconfirmed steps never produce a number. */
+function nextLoad(ex, w) {
+  if (Array.isArray(ex.loads) && ex.loads.length) {
+    const n = ex.loads.filter(x => x > w + 1e-9).sort((a, b) => a - b)[0];
+    return n == null ? {top:true} : {w:n, src:'list'};
+  }
+  if (ex.incrConfirmed && ex.incr > 0) return {w:+(w + ex.incr).toFixed(2), src:'step'};
+  return {unknown:true};
+}
+/* One performance per training day (the last of the day), newest first. */
+function dayPerformances(exId) {
+  const seen = new Map();
+  for (const r of strengthHistory(exId)) if (!seen.has(dayOf(r.ts))) seen.set(dayOf(r.ts), r);
+  return [...seen.values()];
+}
+/* Conservative double progression. Weight goes up only when:
+   - the top of the rep range was reached on every planned set,
+   - on two separate training days in a row,
+   - at the same weight and the same machine settings,
+   - with neither day rated challenging or too heavy,
+   - and the next load is known and no more than maxPct heavier. */
+function suggestion(ex) {
+  if (!ex) return {};
+  if (ex.cardio) {
+    const last = lastRec(ex.id);
+    return last ? {source:'history', last, dur:last.durationMin, dist:last.distanceM, level:last.level} : {source:'catalogue', dur:ex.dur, dist:ex.dist, level:ex.level};
+  }
+  const days = dayPerformances(ex.id), sets = ex.sets || 3, lo = ex.repMin, hi = ex.repMax;
+  if (!days.length) return {source:'catalogue', weight:ex.w, reps:ex.reps ?? lo, sets, action:'start',
+    note:ex.w == null ? `No starting weight on file. Choose one you could lift for ${hi} clean reps.` : 'Starting point from the catalogue. Not logged yet.'};
+  const last = days[0], setup = r => r.setup || '';
+  const run = []; for (const r of days) { if (r.weight !== last.weight || setup(r) !== setup(last)) break; run.push(r); }
+  const hard = r => r.rating === 'challenging' || r.rating === 'too_heavy';
+  const good = r => r.reps >= hi && r.sets >= sets && !hard(r);
+  let streak = 0; for (const r of run) { if (good(r)) streak++; else break; }
+  const w = last.weight, step = ex.incr || 2, out = {source:'history', last, weight:w, sets, reps:last.reps};
+  const changed = days.length > run.length && setup(days[run.length]) !== setup(last) ? ' Earlier sessions used different settings, so they are not counted.' : '';
+  if (last.reps < lo && (last.rating === 'too_heavy' || (run[1] && run[1].reps < lo))) {
+    const below = Array.isArray(ex.loads) && ex.loads.length ? ex.loads.filter(x => x < w - 1e-9).sort((a, b) => b - a)[0] : (ex.incrConfirmed ? +(w - step).toFixed(2) : null);
+    out.reps = lo; out.action = 'reduce';
+    if (below != null && below >= 0) { out.weight = below; out.note = `Reps below ${lo} ${last.rating === 'too_heavy' ? 'and it felt too heavy' : 'on two separate days'}. Drop to ${fmtKg(below)} kg and rebuild.`; }
+    else out.note = `Reps below ${lo} ${last.rating === 'too_heavy' ? 'and it felt too heavy' : 'on two separate days'}. Drop to the next lighter load and rebuild.`;
+  } else if (last.reps < lo) {
+    out.reps = lo; out.action = 'hold'; out.note = `Below your ${lo}–${hi} range. Keep ${fmtKg(w)} kg and work back up to ${lo}.`;
+  } else if (streak >= 2) {
+    const nl = nextLoad(ex, w), cap = +(w * (1 + (ex.maxPct || 10) / 100)).toFixed(2);
+    out.reps = hi; out.action = 'ready';
+    if (nl.unknown) out.note = `Ready to progress: ${hi} reps on all ${sets} sets on two separate days. The next load for this equipment is not confirmed, so no weight is suggested. Add the loads in Edit exercise, or use the smallest step available, up to ${fmtKg(cap)} kg.`;
+    else if (nl.top) out.note = `You are at the heaviest load listed for this equipment. Add a rep or a set, or a harder variation.`;
+    else if (nl.w > cap + 1e-9) out.note = `Ready to progress, but the next load (${fmtKg(nl.w)} kg) is more than ${ex.maxPct || 10}% heavier. Add a set first, or try it for fewer reps.`;
+    else { out.weight = nl.w; out.reps = lo; out.action = 'increase'; out.note = `${hi} reps on every set on two separate days. Try ${fmtKg(nl.w)} kg at ${lo} reps.`; }
+  } else if (streak === 1) {
+    out.reps = hi; out.action = 'hold'; out.note = `You reached ${hi} reps on every set once. Repeat it on another day before adding weight.`;
+  } else if (run[1] && last.reps < run[1].reps) {
+    out.reps = run[1].reps; out.action = 'hold'; out.note = `Reps dipped from ${run[1].reps} to ${last.reps}. Hold the weight and aim to match ${run[1].reps}.`;
+  } else if (hard(last)) {
+    out.reps = last.reps; out.action = 'hold'; out.note = 'Felt challenging last time. Same weight and reps; make them cleaner.';
+  } else if (last.sets < sets) {
+    out.reps = last.reps; out.action = 'hold'; out.note = `Only ${last.sets} of ${sets} sets last time. Same weight; complete all sets first.`;
+  } else {
+    out.reps = Math.min(hi, last.reps + 1); out.action = 'hold'; out.note = 'Same weight, aim for one more rep per set.';
+  }
+  out.note += changed;
+  return out;
+}
+function prCheck(rec) {
+  const ex = S.ex.get(rec.exerciseId); if (!ex || ex.cardio) return null;
+  const prev = strengthHistory(rec.exerciseId).filter(r => r.id !== rec.id && r.ts < rec.ts);
+  if (!prev.length) return 'First record for this exercise';
+  const maxW = Math.max(...prev.map(r => r.weight));
+  if (rec.weight > maxW) return `Heaviest so far: ${fmtKg(rec.weight)} kg (previous ${fmtKg(maxW)} kg)`;
+  const atW = prev.filter(r => r.weight === rec.weight);
+  if (atW.length && rec.reps > Math.max(...atW.map(r => r.reps))) return `Most reps at ${fmtKg(rec.weight)} kg`;
+  return null;
+}
+function lastTrained() {
+  const out = {};
+  for (const r of S.records) { const ex = S.ex.get(r.exerciseId); if (ex && !out[ex.primary]) out[ex.primary] = dayOf(r.ts); }
+  return out;
+}
+function periodStats(start, end) { // [start, end)
+  const rs = S.records.filter(r => dayOf(r.ts) >= start && dayOf(r.ts) < end);
+  const prim = {}, sec = {}, days = new Set(); let sets = 0, reps = 0, cardioMin = 0, cardioM = 0, push = 0, pull = 0, upper = 0, lower = 0;
+  for (const r of rs) {
+    const ex = S.ex.get(r.exerciseId); if (!ex) continue; days.add(dayOf(r.ts));
+    if (ex.cardio) { cardioMin += r.durationMin || 0; cardioM += r.distanceM || 0; continue; }
+    sets += r.sets; reps += r.sets * r.reps;
+    prim[ex.primary] = (prim[ex.primary] || 0) + r.sets;
+    for (const g of ex.secondary || []) sec[g] = (sec[g] || 0) + r.sets;
+    if (PUSH.has(ex.pattern)) push += r.sets; if (PULL.has(ex.pattern)) pull += r.sets;
+    if (LOWER.has(ex.primary)) lower += r.sets; else if (ex.primary !== 'core') upper += r.sets;
+  }
+  return {rs, prim, sec, days, sets, reps, cardioMin, cardioM, push, pull, upper, lower, exercises:new Set(rs.map(r => r.exerciseId)).size};
+}
+const weekStats = start => periodStats(start, addDays(start, 7));
+
+/* Recommendation: compares each template's muscle coverage with what still needs doing.
+   Need per group = how far short the last 7 days are of a rough weekly target, counting
+   secondary involvement as half a set, and reduced if the group was trained in the last 2 days. */
+/* Provisional heuristic targets (working sets per week). Editable in Settings. */
+const WEEKLY_TARGET = {chest:12, shoulders:12, biceps:9, triceps:9, back:12, traps:5, quads:9, hamstrings:7, glutes:6, calves:5, core:6};
+const targets = () => ({...WEEKLY_TARGET, ...(S.prefs.weeklyTargets || {})});
+/* Days of history on file. Under 14, gaps say little about neglect. */
+function historySpan() { if (!S.records.length) return 0; return daysBetween(dayOf(S.records[S.records.length - 1].ts), today()) + 1; }
+function groupNeeds() {
+  const t = today(), st = periodStats(addDays(t, -6), addDays(t, 1)), lt = lastTrained(), out = {};
+  const tg = targets();
+  for (const g of Object.keys(tg)) {
+    if (!(tg[g] > 0)) { out[g] = {eff:0, target:0, days:null, need:0}; continue; }
+    const eff = (st.prim[g] || 0) + 0.5 * (st.sec[g] || 0), d = lt[g] ? daysBetween(lt[g], t) : null;
+    const shortfall = Math.max(0, 1 - eff / tg[g]);
+    const recency = d == null ? 1 : d === 0 ? .15 : d === 1 ? .5 : 1;
+    out[g] = {eff, target:tg[g], days:d, need:shortfall * recency};
+  }
+  return out;
+}
+function templateGroups(tpl) {
+  const w = {};
+  for (const id of tpl.items) { const ex = S.ex.get(id); if (!ex || ex.cardio) continue; w[ex.primary] = (w[ex.primary] || 0) + 1; for (const g of ex.secondary || []) w[g] = (w[g] || 0) + .5; }
+  return w;
+}
+function recommend() {
+  const rd = S.readiness, needs = groupNeeds(), reasons = [];
+  const usable = S.templates.filter(t => t.items.length && t.focus !== 'recovery');
+  if (rd.energy === 'low') { const rec = S.templates.find(t => t.focus === 'recovery') || S.templates[0]; return {tpl:rec, reasons:['Energy is low, so a light cardio session is the sensible choice.']}; }
+  const scored = usable.map(tpl => {
+    const gw = templateGroups(tpl); let num = 0, den = 0;
+    for (const [g, w] of Object.entries(gw)) { if (!needs[g]) continue; let n = needs[g].need; if (rd.sore.includes(g)) n *= .2; num += w * n; den += w; }
+    return {tpl, s:den ? num / den : 0, gw};
+  }).sort((a, b) => b.s - a.s);
+  if (!scored.length) return {tpl:null, reasons:['No templates yet. Create one in Settings.']};
+  const best = scored[0];
+  const span = historySpan();
+  if (!S.records.length) reasons.push('No history yet, so this is based on your templates alone.');
+  else if (span < 14) reasons.push(`Only ${span} day${span === 1 ? '' : 's'} of history, so this is tentative: muscles may simply not have been logged yet.`);
+  const main = Object.entries(best.gw).filter(([g, w]) => w >= 1 && needs[g]).sort((a, b) => needs[b[0]].need - needs[a[0]].need).slice(0, 3);
+  if (main.length && S.records.length) reasons.push('Last 7 days: ' + main.map(([g]) => `${GROUPS[g].toLowerCase()} ${fmtKg(Math.round(needs[g].eff * 2) / 2)} of about ${needs[g].target} sets`).join(', ') + ' (secondary work counts as half; targets are provisional).');
+  const recent = Object.keys(best.gw).filter(g => needs[g] && needs[g].days != null && needs[g].days <= 1 && best.gw[g] >= 1);
+  if (recent.length) reasons.push(`${cap(listify(recent.map(g => GROUPS[g].toLowerCase())))} trained in the last day; keep those loads moderate.`);
+  const sore = rd.sore.filter(g => best.gw[g]); if (sore.length) reasons.push(`You flagged ${listify(sore.map(g => GROUPS[g].toLowerCase()))} as sore; those exercises are left out.`);
+  if (rd.time) reasons.push(`Trimmed to fit about ${rd.time} minutes.`);
+  return {tpl:best.tpl, reasons, others:scored.slice(1, 3).map(s => s.tpl)};
+}
+function estMinutes(slots) {
+  let s = 0;
+  for (const sl of slots) { const ex = S.ex.get(sl.exerciseId); if (!ex) continue; if (ex.cardio) { s += (sl.dur || ex.dur || 10) * 60 + 60; continue; } const n = sl.sets || 3; s += n * (ex.perSide ? 90 : 45) + Math.max(0, n - 1) * (ex.rest || 90) + 120; }
+  return Math.round(s / 60);
+}
+function alternatives(ex) {
+  const out = [], seen = new Set([ex.id]);
+  const add = (e, why) => { if (e && !seen.has(e.id) && stationFree(e) && !!e.cardio === !!ex.cardio) { seen.add(e.id); out.push({ex:e, why}); } };
+  for (const id of ex.alts || []) { const e = S.ex.get(id); if (e && e.pattern === ex.pattern) add(e, 'Same movement'); }
+  for (const e of S.ex.values()) if (e.pattern === ex.pattern) add(e, 'Same movement');
+  for (const id of ex.alts || []) add(S.ex.get(id), 'Similar target');
+  for (const e of S.ex.values()) if (e.primary === ex.primary) add(e, 'Same muscle');
+  return out; // empty means nothing free trains this; the UI offers wait, move, skip or pick anything
+}
+async function startWorkout(tpl, {free = false} = {}) {
+  const sore = S.readiness.sore;
+  let ids = free ? [] : tpl.items.filter(id => { const e = S.ex.get(id); return e && !(sore.includes(e.primary) && tpl.focus !== 'recovery'); });
+  let slots = ids.map((id, i) => makeSlot(id, i));
+  for (const sl of slots) { const ex = S.ex.get(sl.exerciseId); if (!stationFree(ex)) { const a = alternatives(ex)[0]; if (a) substituteSlot(sl, a.ex.id); } }
+  if (S.readiness.time) while (slots.length > 2 && estMinutes(slots.map(s => ({...s, sets:s.target.sets}))) > S.readiness.time) slots.pop();
+  const now = stampNow();
+  const sess = {id:uid(), name:free ? 'Free training' : tpl.name, templateId:free ? null : tpl.id, focus:free ? 'free' : tpl.focus, startedAt:localISO(), finishedAt:null, slots, rev:1, createdAt:now, updatedAt:now};
+  await putNewSession(sess);
+  return sess;
+}
+
+/* ---------- CSV ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  text = String(text).replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (q) throw new Error('The file ends inside a quoted value; it may be cut off.');
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+const csvCell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s) && isNaN(Number(s))) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function findExercise(name) {
+  const n = String(name).trim().toLowerCase(); if (!n) return null;
+  for (const e of S.ex.values()) if (e.name.toLowerCase() === n || e.id === n) return e;
+  for (const e of S.ex.values()) if ((e.aliases || []).some(a => a.toLowerCase() === n)) return e;
+  return null;
+}
+const sameValues = (a, b) => ['ts','exerciseId','weight','reps','sets','durationMin','distanceM','level','notes','rating'].every(k => (a[k] ?? null) === (b[k] ?? null) || (k === 'notes' && (a[k] || '') === (b[k] || '')));
+function emptyReport() { return {added:0, updated:0, skipped:0, deletedSkipped:0, conflicts:[], errors:[], created:[], removed:0, other:[]}; }
+
+/* CSV import merges. It never overwrites a stored entry and never revives a deleted one.
+   Planning and writing are guarded against changes made elsewhere in between. */
+async function importCSV(text, {source = 'import'} = {}) {
+  let rows; try { rows = parseCSV(text); } catch (e) { return {...emptyReport(), errors:[e.message]}; }
+  if (rows.length < 2) return {...emptyReport(), errors:['The file has no data rows.']};
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const col = (...names) => { for (const n of names) { const i = head.findIndex(h => h === n); if (i >= 0) return i; } for (const n of names) { const i = head.findIndex(h => h.startsWith(n)); if (i >= 0) return i; } return -1; };
+  const C = {ts:col('date/time','date','timestamp'), ex:col('exercise'), exid:col('exercise id'), w:col('weight (kg)','weight'), reps:col('reps per set','reps'), sets:col('sets'), cat:col('category'), dur:col('duration (min)','duration'), dist:col('distance (m)','distance'), lvl:col('level'), notes:col('notes'), rating:col('rating'), id:col('record id')};
+  if (C.ts < 0 || (C.ex < 0 && C.exid < 0)) return {...emptyReport(), errors:['Missing a "Date/time" or "Exercise" column.']};
+  return applyGuarded(() => {
+    const report = emptyReport();
+    const byId = new Map(S.records.map(r => [r.id, r])), sigs = new Set(S.records.map(signature));
+    const tombIds = new Set(S.tombstones.map(t => t.id)), tombSigs = new Set(S.tombstones.map(t => signature(t.record)));
+    const newEx = new Map(), ops = [], now = stampNow();
+    rows.slice(1).forEach((r, i) => {
+      const line = i + 2, get = k => C[k] >= 0 ? (r[C[k]] ?? '').trim() : '';
+      try {
+        if (r.length !== head.length) throw new Error(`expected ${head.length} columns, found ${r.length}`);
+        let ts = get('ts').replace(' ', 'T');
+        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(ts)) ts += ':00';
+        if (!isTs(ts)) throw new Error(`"${get('ts')}" is not a real date and time (use YYYY-MM-DD HH:MM:SS)`);
+        const isCardio = /cardio/i.test(get('cat'));
+        let ex = (get('exid') && (S.ex.get(get('exid')) || newEx.get(get('exid')))) || findExercise(get('ex')) || [...newEx.values()].find(e => e.name.toLowerCase() === get('ex').toLowerCase());
+        if (!ex) {
+          const nm = get('ex'); if (!nm) throw new Error('no exercise name');
+          let id = 'custom_' + (nm.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'x');
+          while (S.ex.has(id) || newEx.has(id)) id += '_2';
+          ex = E({id, name:nm, primary:isCardio ? 'cardio' : 'chest', equipment:isCardio ? 'cardio' : 'machine', station:id, pattern:isCardio ? 'cardio' : 'horizontal_push', cardio:isCardio, w:null, reps:null, repMin:8, repMax:12, sets:3, rest:isCardio ? 0 : 90, custom:true, needsDetails:true, notes:'Created during import. Check muscle group, movement and equipment.', updatedAt:now});
+          newEx.set(id, ex);
+        }
+        const rating = get('rating') ? (Object.keys(RATINGS).find(k => k === get('rating') || RATINGS[k].toLowerCase() === get('rating').toLowerCase()) || NaN) : null;
+        if (Number.isNaN(rating)) throw new Error(`unknown rating "${get('rating')}"`);
+        const nums = {weight:num(get('w')), reps:num(get('reps')), sets:num(get('sets')), durationMin:num(get('dur')), distanceM:num(get('dist')), level:num(get('lvl'))};
+        for (const [k, v] of Object.entries(nums)) if (Number.isNaN(v)) throw new Error(`${k} is not a number`);
+        const rec = {id:get('id') || uid(), ts, exerciseId:ex.id, cardio:!!ex.cardio, ...nums, notes:get('notes').replace(/^'(?=[=+\-@])/, ''), rating, sessionId:null, slotId:null, source, rev:1, createdAt:now, updatedAt:now};
+        validateRecord(rec, ex);
+        const sig = signature(rec);
+        if (tombIds.has(rec.id) || tombSigs.has(sig)) { report.deletedSkipped++; return; }
+        if (byId.has(rec.id)) { const cur = byId.get(rec.id); if (sameValues(cur, rec)) report.skipped++; else report.conflicts.push(`Row ${line}: differs from the stored entry with the same id; kept the stored version.`); return; }
+        if (sigs.has(sig)) { report.skipped++; return; }
+        if (newEx.has(ex.id) && !report.created.includes(ex.name)) { report.created.push(ex.name); ops.push(['exercises','put',ex]); }
+        byId.set(rec.id, rec); sigs.add(sig); ops.push(['records','put',rec]); report.added++;
+      } catch (e) { report.errors.push(`Row ${line}: ${e.message}`); }
+    });
+    return {ops, report};
+  });
+}
+
+/* ---------- JSON backup ---------- */
+async function buildBackup() {
+  const [records, tombstones, exercises, templates, sessions, meta] = await Promise.all(['records','tombstones','exercises','templates','sessions','meta'].map(getAll));
+  const keep = new Set(['prefs','unavailable','busy']);
+  return {app:'gym-companion', format:BACKUP_FORMAT, schema:SCHEMA, appVersion:APP_VERSION, exportedAt:localISO(),
+    counts:{records:records.length, tombstones:tombstones.length, exercises:exercises.length, templates:templates.length, sessions:sessions.length},
+    data:{records, tombstones, exercises, templates, sessions, meta:meta.filter(m => keep.has(m.key))}};
+}
+async function buildCSV() {
+  const head = ['Date/time','Exercise','Weight (kg)','Reps per set','Sets','Category','Duration (min)','Distance (m)','Level','Notes','Rating','Exercise ID','Record ID','Session ID'];
+  const rs = (await getAll('records')).sort((a, b) => a.ts.localeCompare(b.ts));
+  return [head, ...rs.map(r => [r.ts.replace('T', ' '), S.ex.get(r.exerciseId)?.name || r.exerciseId, r.weight, r.reps, r.sets, r.cardio ? 'Cardio' : 'Strength', r.durationMin, r.distanceM, r.level, r.notes, r.rating, r.exerciseId, r.id, r.sessionId])].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+}
+/* A fingerprint of everything an import reads. If it changes between planning and
+   writing (for example an edit in another window), the import is re-planned. */
+function fingerprintOf({records, tombstones, sessions, exercises, templates}) {
+  const part = (a, f) => a.map(f).sort().join(',');
+  return [part(records, r => r.id + ':' + r.rev), part(tombstones, t => t.id), part(sessions, x => x.id + ':' + x.rev), part(exercises, e => e.id + ':' + e.updatedAt), part(templates, t => t.id + ':' + (t.updatedAt || ''))].join('|');
+}
+const DATA_STORES = ['records','tombstones','sessions','exercises','templates'];
+function readFingerprint(t, cb) {
+  const got = {}; let n = 0;
+  for (const st of DATA_STORES) t.objectStore(st).getAll().onsuccess = e => { got[st] = e.target.result; if (++n === DATA_STORES.length) cb(fingerprintOf(got)); };
+}
+async function applyGuarded(plan) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await reload();
+    const fp = fingerprintOf({records:S.records, tombstones:S.tombstones, sessions:S.sessions, exercises:[...S.ex.values()], templates:S.templates});
+    const {ops, report} = plan();
+    if (!ops.length) return report;
+    if (window.__beforeImportWrite) await window.__beforeImportWrite(); // test hook: simulates another window writing now
+    try {
+      await tx([...DATA_STORES, 'meta'], 'readwrite', (t, c) => readFingerprint(t, now => { if (now !== fp) return c.fail('__changed__'); for (const [st, op, v] of ops) t.objectStore(st)[op](v); }));
+      announce('all'); await reload(); return report;
+    } catch (e) { if (e.message !== '__changed__') throw e; }
+  }
+  throw new Error('Your data kept changing in another window while importing. Nothing was imported; try again.');
+}
+const newer = (a, b) => (a.updatedAt || '') > (b.updatedAt || '') || ((a.updatedAt || '') === (b.updatedAt || '') && (a.rev || 0) > (b.rev || 0));
+
+/* Turns any supported backup into {data, errors}. */
+function readBackup(text) {
+  let b; try { b = typeof text === 'string' ? JSON.parse(text) : text; } catch (e) { return {errors:['This is not valid JSON.']}; }
+  if (!b || typeof b !== 'object' || b.app !== 'gym-companion') return {errors:['This is not a Gym companion backup.']};
+  if (typeof b.format === 'number' && b.format > BACKUP_FORMAT) return {errors:['This backup comes from a newer version of the app. Update the app first.']};
+  let d;
+  if (b.format === 2 && b.data && typeof b.data === 'object') d = b.data;
+  else if (Array.isArray(b.records)) d = {records:b.records.map(r => { const {setup, ...x} = r; return {sessionId:null, slotId:null, rev:1, ...x}; }), tombstones:(b.trash || []).map(({deletedAt, ...r}) => ({id:r.id, deletedAt:deletedAt || b.exportedAt, record:r})), exercises:b.exercises || [], templates:b.templates || [], sessions:[], meta:[]};
+  else return {errors:[`Unsupported backup format (${b.format}).`]};
+  for (const k of ['records','tombstones','exercises','templates','sessions','meta']) { if (d[k] == null) d[k] = []; if (!Array.isArray(d[k])) return {errors:[`"${k}" is malformed.`]}; }
+  return {data:d, errors:[], exportedAt:b.exportedAt};
+}
+const validTomb = tb => tb && typeof tb.id === 'string' && tb.id && isStamp(String(tb.deletedAt)) && tb.record && typeof tb.record === 'object' && tb.record.id === tb.id;
+const validTemplate = (t, exMap) => t && typeof t.id === 'string' && typeof t.name === 'string' && t.name.trim() && Array.isArray(t.items) && t.items.every(id => exMap.has(id));
+
+/* Restore merges a backup. Newer versions win, deletions are respected in both directions,
+   links to workouts are checked, and the whole merge is applied in one guarded transaction. */
+async function restoreBackup(text) {
+  const rb = readBackup(text); if (rb.errors.length) return {...emptyReport(), errors:rb.errors};
+  const d = rb.data;
+  return applyGuarded(() => {
+    const report = emptyReport(), ops = [], exMap = new Map(S.ex);
+    const pool = new Map(S.ex); for (const e of d.exercises) if (e && typeof e.id === 'string') pool.set(e.id, e); // validate against the merged catalogue
+    for (const e of d.exercises) {
+      const cur = exMap.get(e?.id);
+      const errs = e && e.id ? validateExercise(e, [...pool.values()].filter(x => x.id !== e.id)) : ['no id'];
+      if (errs.length) { report.errors.push(`Exercise "${e?.name || e?.id || '?'}": ${errs[0]}`); continue; }
+      if (!cur) { ops.push(['exercises','put',e]); exMap.set(e.id, e); report.created.push(e.name); }
+      else if (newer(e, cur)) { ops.push(['exercises','put',e]); exMap.set(e.id, e); report.other.push(`Updated exercise ${e.name}`); }
+    }
+    // workouts first, so entry links can be checked against them
+    const sessMap = new Map(S.sessions.map(x => [x.id, x]));
+    let openHere = S.sessions.find(x => !x.finishedAt);
+    for (const sx of d.sessions) {
+      const errs = validateSession(sx, exMap);
+      if (errs.length) { report.errors.push(`Workout "${sx?.name || '?'}": ${errs[0]}`); continue; }
+      const cur = sessMap.get(sx.id);
+      if (cur && !newer(sx, cur)) continue;
+      let v = sx;
+      if (!v.finishedAt && openHere && openHere.id !== v.id) { v = {...v, finishedAt:v.startedAt.slice(0, 10) + 'T23:59:59' < v.startedAt ? v.startedAt : v.startedAt.slice(0, 10) + 'T23:59:59'}; report.other.push(`Closed restored workout "${v.name}" because another is open here.`); }
+      if (!v.finishedAt) openHere = v;
+      ops.push(['sessions','put',v]); sessMap.set(v.id, v); report.other.push(`${cur ? 'Updated' : 'Added'} workout ${v.name} (${fmtDay(v.startedAt.slice(0, 10))})`);
+    }
+    const localRec = new Map(S.records.map(r => [r.id, r])), localTomb = new Map(S.tombstones.map(t => [t.id, t]));
+    const sigs = new Set(S.records.map(signature)), tombSigs = new Set(S.tombstones.map(t => signature(t.record)));
+    for (const tb of d.tombstones) {
+      if (!validTomb(tb)) { report.errors.push('A deleted-entry marker is malformed.'); continue; }
+      const cur = localRec.get(tb.id);
+      if (cur) { if ((cur.updatedAt || '') <= tb.deletedAt) { ops.push(['records','delete',tb.id]); localRec.delete(tb.id); sigs.delete(signature(cur)); report.removed++; } else { report.conflicts.push(`${cur.ts}: deleted in the backup but edited here since; kept this copy.`); continue; } }
+      if (!localTomb.has(tb.id)) { ops.push(['tombstones','put',tb]); localTomb.set(tb.id, tb); }
+    }
+    for (const r0 of d.records) {
+      let r = r0;
+      try { validateRecord(r, exMap.get(r?.exerciseId)); if (typeof r.id !== 'string') throw new Error('missing id'); } catch (e) { report.errors.push(`${r?.ts || '?'} ${r?.exerciseId || ''}: ${e.message}`); continue; }
+      if (r.sessionId) {
+        const sx = sessMap.get(r.sessionId);
+        if (!sx || (r.slotId && !sx.slots.some(x => x.id === r.slotId))) { r = {...r, sessionId:sx ? r.sessionId : null, slotId:null}; report.other.push(`${r.ts}: kept, but its link to a missing workout was removed.`); }
+      }
+      if (localTomb.has(r.id) || (!localRec.has(r.id) && tombSigs.has(signature(r)))) { report.deletedSkipped++; continue; }
+      const cur = localRec.get(r.id);
+      if (cur) { if (sameValues(cur, r) || !newer(r, cur)) report.skipped++; else { ops.push(['records','put',r]); localRec.set(r.id, r); report.updated++; } continue; }
+      if (sigs.has(signature(r))) { report.skipped++; continue; }
+      ops.push(['records','put',r]); localRec.set(r.id, r); sigs.add(signature(r)); report.added++;
+    }
+    const localTpl = new Map(S.templates.map(t => [t.id, t]));
+    for (const t of d.templates) {
+      if (!validTemplate(t, exMap)) { report.errors.push(`Template "${t?.name || '?'}" is malformed or refers to an unknown exercise.`); continue; }
+      const cur = localTpl.get(t.id); if (!cur || newer(t, cur)) { ops.push(['templates','put',t]); report.other.push(`${cur ? 'Updated' : 'Added'} template ${t.name}`); }
+    }
+    for (const m of d.meta) {
+      if (!m || typeof m !== 'object') continue;
+      if (m.key === 'prefs' && !S.hasPrefs && m.value && typeof m.value === 'object') { ops.push(['meta','put',{key:'prefs', value:{...DEFAULT_PREFS, ...m.value}}]); report.other.push('Restored preferences'); }
+      if (m.key === 'unavailable' && Array.isArray(m.value)) ops.push(['meta','put',{key:'unavailable', value:[...new Set([...S.unavailable, ...m.value.filter(x => typeof x === 'string')])]}]);
+    }
+    return {ops, report};
+  });
+}
+
+/* ---------- full replacement (separate from merge) ----------
+   1. previewReplace() validates strictly and counts both sides.
+   2. replaceAll() refuses if anything changed since the preview, stores a safety copy
+      of the current data, then swaps everything in one transaction. */
+function countsOf(d) { return {records:d.records.length, tombstones:d.tombstones.length, sessions:d.sessions.length, exercises:d.exercises.length, templates:d.templates.length}; }
+async function previewReplace(text) {
+  await reload();
+  const rb = readBackup(text); if (rb.errors.length) return {ok:false, errors:rb.errors};
+  const d = rb.data, errors = [];
+  if (!d.exercises.length) errors.push('This backup has no exercise catalogue, so it cannot replace everything. Use Restore (merge) instead.');
+  const exMap = new Map();
+  const allEx = d.exercises.filter(e => e && typeof e.id === 'string');
+  if (new Set(allEx.map(e => e.id)).size !== allEx.length) errors.push('Two exercises share an id.');
+  for (const e of d.exercises) { const er = e && e.id ? validateExercise(e, allEx.filter(x => x !== e)) : ['no id']; if (er.length) errors.push(`Exercise "${e?.name || '?'}": ${er[0]}`); else exMap.set(e.id, e); }
+  const sessMap = new Map(); let open = 0;
+  for (const sx of d.sessions) { const er = validateSession(sx, exMap); if (er.length) errors.push(`Workout "${sx?.name || '?'}": ${er[0]}`); else { if (sessMap.has(sx.id)) errors.push('Two workouts share an id.'); sessMap.set(sx.id, sx); if (!sx.finishedAt) open++; } }
+  if (open > 1) errors.push('More than one workout is open.');
+  const ids = new Set();
+  for (const r of d.records) {
+    try { validateRecord(r, exMap.get(r?.exerciseId)); } catch (e) { errors.push(`Entry ${r?.ts || '?'}: ${e.message}`); continue; }
+    if (ids.has(r.id)) errors.push(`Entry ${r.ts}: repeated id.`); ids.add(r.id);
+    if (r.sessionId && !sessMap.has(r.sessionId)) errors.push(`Entry ${r.ts}: refers to a missing workout.`);
+    else if (r.slotId && !sessMap.get(r.sessionId).slots.some(x => x.id === r.slotId)) errors.push(`Entry ${r.ts}: refers to a missing planned exercise.`);
+  }
+  for (const tb of d.tombstones) { if (!validTomb(tb)) errors.push('A deleted-entry marker is malformed.'); else if (ids.has(tb.id)) errors.push('An entry is both present and deleted.'); }
+  for (const t of d.templates) if (!validTemplate(t, exMap)) errors.push(`Template "${t?.name || '?'}" is malformed.`);
+  return {ok:!errors.length, errors:errors.slice(0, 50), errorCount:errors.length, current:{records:S.records.length, tombstones:S.tombstones.length, sessions:S.sessions.length, exercises:S.ex.size, templates:S.templates.length},
+    incoming:countsOf(d), exportedAt:rb.exportedAt || null, data:d,
+    fp:fingerprintOf({records:S.records, tombstones:S.tombstones, sessions:S.sessions, exercises:[...S.ex.values()], templates:S.templates})};
+}
+async function replaceAll(preview) {
+  if (!preview || !preview.ok) throw new Error('This backup did not pass the checks, so nothing was replaced.');
+  const safety = JSON.stringify(await buildBackup());
+  const d = preview.data, keepMeta = new Set(['prefs','unavailable']);
+  await tx([...DATA_STORES, 'meta'], 'readwrite', (t, c) => readFingerprint(t, now => {
+    if (now !== preview.fp) return c.fail('Your data changed after the preview (perhaps in another window). Nothing was replaced; preview again.');
+    for (const st of DATA_STORES) { t.objectStore(st).clear(); for (const v of d[st]) t.objectStore(st).put(v); }
+    const m = t.objectStore('meta');
+    m.put({key:'safety-backup', value:{at:localISO(), json:safety}});
+    for (const x of d.meta) if (x && keepMeta.has(x.key)) m.put(x);
+    m.put({key:'busy', value:{day:today(), ids:[]}});
+  }));
+  announce('all'); await reload();
+  return {replaced:countsOf(d)};
+}
+async function safetyBackupText() { const v = await metaGet('safety-backup'); return v ? v.json : null; }
+
+/* Changes not yet in a confirmed backup: new or edited entries and deletions. */
+function pendingChanges() {
+  const lb = S.lastBackup || '';
+  return S.records.filter(r => (r.updatedAt || '').slice(0, 19) >= lb).length + S.tombstones.filter(t => (t.deletedAt || '').slice(0, 19) >= lb).length; // same second counts as pending: over-reminding is the safe side
+}
+
+'use strict';
+/* ui.js: rendering and interaction. Writes go through core.js; after a write,
+   refresh() re-reads the database. A refresh failure is reported separately from
+   the write, so "saved" is never confused with "screen updated". */
+
+/* ---------- feedback ---------- */
+let toastTimer;
+function toast(html, kind = 'ok', action = null, ms = 6000) {
+  const t = $('#toast'); t.className = kind; t.style.display = 'block';
+  const col = {ok:'var(--acc)', err:'var(--bad)', warn:'var(--warn)'}[kind];
+  t.innerHTML = `<div class="card"><span class="check" style="background:${col}"></span><div class="grow">${html}</div>${action ? `<button class="ghost" id="toastAct">${action.label}</button>` : ''}<button class="ghost" aria-label="Dismiss" onclick="$('#toast').style.display='none'">✕</button></div>`;
+  if (action) $('#toastAct').onclick = () => { t.style.display = 'none'; action.fn(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', ms);
+}
+async function refresh() {
+  try { await reload(); render(); return true; }
+  catch (e) { console.error(e); toast('Your change is stored, but the screen could not refresh. Close and reopen the app to see it.', 'warn', null, 12000); return false; }
+}
+/* Run a write; report failure plainly. Returns the write's result or undefined. */
+async function act(fn, failPrefix = 'Not saved') {
+  let out;
+  try { out = await fn(); } catch (e) { toast(`<b>${failPrefix}.</b> ${esc(e.message)}`, 'err', null, 10000); await refresh(); return undefined; }
+  await refresh(); return out;
+}
+function openSheet(html) { $('#toast').style.display = 'none'; $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheetwrap').style.display = 'flex'; $('#sheet').scrollTop = 0; }
+function closeSheet() { $('#sheetwrap').style.display = 'none'; $('#sheet').innerHTML = ''; pending = null; }
+const sheetOpen = () => $('#sheetwrap').style.display === 'flex';
+function confirmBox(msg, okLabel = 'Delete', danger = true) {
+  return new Promise(res => {
+    openSheet(`<p style="font-size:17px">${msg}</p><div class="grid2" style="margin-top:14px"><button id="cNo">Cancel</button><button id="cYes" class="primary" ${danger ? 'style="background:var(--bad);color:#fff"' : ''}>${okLabel}</button></div>`);
+    $('#cNo').onclick = () => { closeSheet(); res(false); }; $('#cYes').onclick = () => { closeSheet(); res(true); };
+  });
+}
+
+/* ---------- navigation ---------- */
+const ICONS = {
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+ train:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
+ exercises:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg>',
+ progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'};
+const TABS = [['today','Today'],['train','Train'],['exercises','Exercises'],['progress','Progress'],['settings','Settings']];
+function renderTabs() { $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-tab="${k}" onclick="go('${k}')" aria-current="${S.tab === k}">${ICONS[k]}${l}</button>`).join(''); }
+function go(tab, sub = null) { S.tab = tab; S.sub = sub; render(); window.scrollTo(0, 0); }
+function render() {
+  renderTabs();
+  const banner = S.otherWindow ? '<div class="notice">The app is also open in another window. Changes made there appear here automatically, and conflicting edits are refused rather than overwritten.</div>' : '';
+  $('#view').innerHTML = banner + VIEWS[S.tab]();
+}
+
+/* ---------- shared bits ---------- */
+const exLine = ex => [GROUPS[ex.primary], ...(ex.secondary || []).map(g => GROUPS[g])].join(' · ');
+function perfText(r, ex) {
+  if (!r) return '';
+  if (r.cardio || ex?.cardio) return [r.durationMin != null ? `${fmtKg(r.durationMin)} min` : '', r.distanceM != null ? `${fmtKg(r.distanceM)} m` : '', r.level != null ? `level ${r.level}` : ''].filter(Boolean).join(' · ');
+  return `${fmtKg(r.weight)} kg × ${r.reps}${ex?.perSide ? '/side' : ''} × ${r.sets}`;
+}
+function targetText(t, ex) { return ex.cardio ? (t.dur != null ? `${fmtKg(t.dur)} min` : 'Cardio') : `${t.weight != null ? fmtKg(t.weight) + ' kg' : 'weight tbc'} × ${t.reps ?? '?'}${ex.perSide ? '/side' : ''} × ${t.sets}`; }
+function exItem(ex) {
+  const last = lastRec(ex.id);
+  return `<li class="item" onclick="openLog('${ex.id}')"><div class="grow"><div style="font-weight:600">${esc(ex.name)}</div><div class="small mute">${last ? 'Previous: ' + perfText(last, ex) + ' · ' + fmtDayShort(dayOf(last.ts)).slice(4) : exLine(ex)}</div></div>${ex.proposed ? '<span class="tag">New</span>' : ''}<span class="mute">›</span></li>`;
+}
+function recItem(r) {
+  const ex = S.ex.get(r.exerciseId);
+  return `<li class="item" onclick="editRecord('${r.id}')"><div class="grow"><div style="font-weight:600">${esc(ex?.name || r.exerciseId)}</div><div class="small mute num">${fmtTime(r.ts)} · ${perfText(r, ex)}${r.rating ? ' · ' + RATINGS[r.rating] : ''}</div>${r.notes ? `<div class="small mute">${esc(r.notes)}</div>` : ''}</div><span class="mute">›</span></li>`;
+}
+function stepper(id, val, step, mode = 'numeric') {
+  return `<div class="stepper"><button type="button" aria-label="Decrease" onclick="bump('${id}',-${step})">−</button><input id="${id}" inputmode="${mode}" value="${val ?? ''}" onfocus="this.select()" aria-label="${id}"><button type="button" aria-label="Increase" onclick="bump('${id}',${step})">+</button></div>`;
+}
+function bump(id, d) { const el = document.getElementById(id); const v = num(el.value) || 0; el.value = Math.max(0, Math.round((v + d) * 100) / 100); }
+const valOrNull = id => { const v = num(document.getElementById(id)?.value); return v; };
+
+/* ---------- Today ---------- */
+const VIEWS = {};
+VIEWS.today = () => {
+  const t = today();
+  let h = `<div class="row between"><div><div class="small mute">${fmtDay(t)}</div><h1>Today</h1></div>${IS_TEST ? '<span class="tag warn">Test database</span>' : ''}</div>`;
+  h += backupNudge() + busyStrip();
+  h += S.session ? sessionCard(S.session) : planCard();
+  const latest = workouts().find(w => !(S.session && w.key === S.session.id));
+  if (latest) h += `<h2>Latest workout</h2><div class="card item" style="margin:0" onclick="showWorkout('${latest.key}')"><div class="grow"><div style="font-weight:600">${esc(latest.session?.name || 'Workout')} · ${fmtDayShort(dayOf(latest.start))}</div><div class="small mute">${workoutLine(latest)}</div></div><span class="mute">›</span></div>`;
+  const todays = S.records.filter(r => dayOf(r.ts) === t);
+  h += `<h2>Logged today</h2>` + (todays.length ? `<div class="card"><ul class="list">${todays.map(recItem).join('')}</ul></div>` : `<div class="card empty">Nothing logged today.</div>`);
+  h += `<button class="primary block" style="margin-top:6px" onclick="go('train')">Log an exercise</button>`;
+  return h;
+};
+function busyStrip() {
+  const ids = [...S.busy, ...S.unavailable];
+  if (!ids.length) return '';
+  return `<div class="card" style="padding:10px 12px"><div class="small mute">Equipment marked busy or unavailable</div><div class="chips wrap" style="margin-top:6px">${ids.map(st => `<button class="chip" onclick="freeStation('${st}')" aria-label="Mark ${esc(stationNames(st).join(' / '))} available">${esc(stationNames(st)[0] || st)}${S.unavailable.has(st) ? ' (off)' : ''} ✕</button>`).join('')}</div></div>`;
+}
+async function freeStation(st) { await act(() => setStation(st, 'ok')); toast(`${esc(stationNames(st)[0] || st)} marked available.`); }
+function planCard() {
+  const r = recommend();
+  const chosen = S.choice === 'free' ? null : (S.templates.find(x => x.id === S.choice) || r.tpl);
+  const isRec = !S.choice || (r.tpl && S.choice === r.tpl.id);
+  const items = chosen ? chosen.items.map(id => S.ex.get(id)).filter(Boolean) : [];
+  return `<div class="card"><div class="small mute">${isRec ? 'Suggested workout' : 'Your choice'}</div><h2 style="margin:2px 0 6px">${chosen ? esc(chosen.name) : 'Free training'}</h2>
+    ${isRec && r.reasons.length ? `<ul style="margin:4px 0 10px;padding-left:18px" class="small">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${items.length ? `<p class="small mute">${items.map(e => esc(e.name)).join(' · ')}</p><p class="small mute">About ${estMinutes(items.map(e => ({exerciseId:e.id, sets:e.cardio ? 1 : (e.sets || 3)})))} min</p>` : '<p class="small mute">Log whatever you like; it is grouped as one workout.</p>'}
+    <button class="primary block" id="startBtn" onclick="beginWorkout()">Start workout</button>
+    <div class="small mute" style="margin-top:12px">Or choose</div>
+    <div class="chips wrap" style="margin-top:4px">${S.templates.map(tp => `<button class="chip ${chosen && chosen.id === tp.id ? 'on' : ''}" onclick="S.choice='${tp.id}';render()">${esc(tp.name)}</button>`).join('')}<button class="chip ${!chosen ? 'on' : ''}" onclick="S.choice='free';render()">Free training</button></div>
+    <details style="margin-top:8px"><summary class="small" style="padding:8px 0;cursor:pointer">Readiness check (optional)</summary>${readinessForm()}</details></div>`;
+}
+async function beginWorkout() {
+  const r = recommend(); const tpl = S.choice === 'free' ? null : (S.templates.find(x => x.id === S.choice) || r.tpl);
+  const b = $('#startBtn'); if (b) b.disabled = true;
+  const s = await act(() => startWorkout(tpl, {free:!tpl}), 'Could not start');
+  if (s) { S.choice = null; toast(`Started ${esc(s.name)}.`); }
+}
+function readinessForm() {
+  const R = S.readiness;
+  return `<div class="field"><label>Time available</label><div class="chips">${[[null,'Any'],[30,'≤30 min'],[45,'45 min'],[60,'60 min'],[90,'90 min']].map(([v, l]) => `<button class="chip ${R.time === v ? 'on' : ''}" onclick="S.readiness.time=${v};render()">${l}</button>`).join('')}</div></div>
+  <div class="field"><label>Energy</label><div class="chips">${[['low','Low'],['ok','Normal'],['high','High']].map(([v, l]) => `<button class="chip ${R.energy === v ? 'on' : ''}" onclick="S.readiness.energy='${v}';S.choice=null;render()">${l}</button>`).join('')}</div></div>
+  <div class="field"><label>Sore</label><div class="chips wrap">${['chest','shoulders','back','biceps','triceps','quads','hamstrings','glutes','core'].map(g => `<button class="chip ${R.sore.includes(g) ? 'on' : ''}" onclick="toggleSore('${g}')">${GROUPS[g]}</button>`).join('')}</div></div>`;
+}
+function toggleSore(g) { const s = S.readiness.sore; const i = s.indexOf(g); i >= 0 ? s.splice(i, 1) : s.push(g); S.choice = null; render(); }
+function sessionCard(sess) {
+  const p = slotProgress(sess), pct = p.total ? Math.round(100 * p.done / p.total) : 0;
+  const left = estMinutes(p.slots.filter(s => s.status === 'todo' || s.status === 'part').map(s => ({exerciseId:s.exerciseId, sets:s.target.sets - Math.min(s.done, s.target.sets), dur:s.target.dur})));
+  const hours = (Date.now() - parseLocal(sess.startedAt)) / 36e5;
+  return `<div class="card">${hours > 10 ? `<div class="notice">Started ${fmtDayShort(dayOf(sess.startedAt))} at ${fmtTime(sess.startedAt)}. Finish it if you are done.</div>` : ''}
+   <div class="row between"><div><h3>${esc(sess.name)}</h3><div class="small mute">Started ${fmtTime(sess.startedAt)} · ${p.done} of ${p.total} planned sets${left ? ` · about ${left} min left` : ''}</div></div><button class="ghost" onclick="endSession()">Finish</button></div>
+   <div class="prog" style="margin:10px 0 4px" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+   <ul class="list">${p.slots.map(slotRow).join('') || '<li class="empty">No exercises planned. Add one or log freely.</li>'}</ul>
+   ${p.extra.length ? `<div class="small mute" style="margin-top:8px">Logged but not counted towards a planned exercise:</div><ul class="list">${p.extra.map(r => `<li class="item" style="cursor:default"><div class="grow small">${esc(S.ex.get(r.exerciseId)?.name)} · ${perfText(r, S.ex.get(r.exerciseId))}</div><button class="ghost" onclick="assignMenu('${r.id}')">Count towards…</button></li>`).join('')}</ul>` : ''}
+   <div class="grid2" style="margin-top:10px"><button onclick="pickExercise(id=>addSlot(id))">+ Add exercise</button><button onclick="openLogPicker()">Log unplanned</button></div></div>`;
+}
+function slotRow(sl) {
+  const ex = S.ex.get(sl.exerciseId); if (!ex) return '';
+  const orig = sl.exerciseId !== sl.originalExerciseId ? `<span class="tag">instead of ${esc(S.ex.get(sl.originalExerciseId)?.name || '')}</span>` : '';
+  const mark = {done:'✓', part:sl.done, skip:'–', todo:''}[sl.status];
+  const blocked = sl.status !== 'done' && sl.status !== 'skip' && !stationFree(ex) ? ' <span class="tag warn">Equipment busy</span>' : '';
+  return `<li class="item" data-slot="${sl.id}" style="${sl.status === 'skip' ? 'opacity:.5' : ''}"><span class="ck ${sl.status}" aria-label="${sl.status}">${mark}</span>
+   <div class="grow" onclick="openLog('${ex.id}',{slotId:'${sl.id}'})"><div style="font-weight:600">${esc(ex.name)} ${orig}${blocked}</div><div class="small mute">Plan: ${targetText(sl.target, ex)}${ex.cardio ? '' : ' · rest ' + restLabel(ex.rest)}${sl.done ? ` · ${sl.done}/${sl.target.sets} done` : ''}</div></div>
+   <button class="ghost" aria-label="Options for ${esc(ex.name)}" onclick="slotMenu('${sl.id}')">⋯</button></li>`;
+}
+const slotOf = id => S.session?.slots.find(s => s.id === id);
+function slotMenu(id) {
+  const sl = slotOf(id), ex = S.ex.get(sl.exerciseId), sorted = S.session.slots.slice().sort((a, b) => a.order - b.order), idx = sorted.findIndex(s => s.id === id);
+  openSheet(`<h3>${esc(ex.name)}</h3><div class="grid2" style="margin-top:10px">
+   <button onclick="busyAlts('${ex.id}','${id}')">Equipment busy</button><button onclick="closeSheet();pickExercise(x=>swapSlot('${id}',x))">Substitute</button>
+   <button onclick="moveSlot('${id}',-1)" ${idx === 0 ? 'disabled' : ''}>Move up</button><button onclick="moveSlot('${id}',1)" ${idx === sorted.length - 1 ? 'disabled' : ''}>Move down</button>
+   <button onclick="adjustSlot('${id}')">Adjust plan</button><button onclick="mutateSlot('${id}',s=>s.skipped=!s.skipped)">${sl.skipped ? 'Unskip' : 'Skip'}</button></div>
+   <button class="block danger" style="margin-top:8px" onclick="removeSlot('${id}')">Remove from plan</button><button class="block" style="margin-top:8px" onclick="closeSheet()">Close</button>`);
+}
+async function mutateSession(fn, msg) { const s = S.session; closeSheet(); const out = await act(() => updateSession(s.id, s.rev, fn)); if (out && msg) toast(msg); return out; }
+const mutateSlot = (id, fn) => mutateSession(s => { const sl = s.slots.find(x => x.id === id); if (!sl) throw new Error('That planned exercise no longer exists.'); fn(sl); });
+const moveSlot = (id, d) => mutateSession(s => { const a = s.slots.sort((x, y) => x.order - y.order); const i = a.findIndex(x => x.id === id), j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; a.forEach((x, k) => x.order = k); });
+const swapSlot = (id, exId) => mutateSlot(id, sl => substituteSlot(sl, exId)).then(o => o && toast(`Swapped in ${esc(S.ex.get(exId).name)}. Sets already done still count.`));
+async function removeSlot(id) {
+  const p = slotProgress(S.session).slots.find(s => s.id === id);
+  if (p && p.done && !await confirmBox(`${p.done} set${p.done > 1 ? 's are' : ' is'} logged against this. Remove it from the plan? The logged entries are kept.`, 'Remove')) return;
+  await mutateSession(s => { s.slots = s.slots.filter(x => x.id !== id); });
+}
+const moveSlotToEnd = id => mutateSession(s => { const a = s.slots.sort((x, y) => x.order - y.order); const i = a.findIndex(x => x.id === id); a.push(a.splice(i, 1)[0]); a.forEach((x, k) => x.order = k); }, 'Moved to the end.');
+const addSlot = exId => mutateSession(s => { s.slots.push(makeSlot(exId, Math.max(-1, ...s.slots.map(x => x.order)) + 1)); });
+function adjustSlot(id) {
+  const sl = slotOf(id), ex = S.ex.get(sl.exerciseId);
+  openSheet(`<h3>Adjust plan</h3>${ex.cardio ? `<div class="field"><label>Minutes</label>${stepper('aD', sl.target.dur, 1, 'decimal')}</div>` : `<div class="field"><label>Weight (kg)</label>${stepper('aW', sl.target.weight, ex.incr, 'decimal')}</div><div class="field"><label>Reps per set</label>${stepper('aR', sl.target.reps, 1)}</div><div class="field"><label>Sets</label>${stepper('aS', sl.target.sets, 1)}</div>`}
+   <button class="primary block" onclick="saveAdjust('${id}')">Save plan</button>`);
+}
+function saveAdjust(id) {
+  const ex = S.ex.get(slotOf(id).exerciseId);
+  const v = ex.cardio ? {dur:valOrNull('aD')} : {weight:valOrNull('aW'), reps:valOrNull('aR'), sets:valOrNull('aS')};
+  if (Object.values(v).some(x => Number.isNaN(x)) || (!ex.cardio && (!Number.isInteger(v.sets) || v.sets < 1 || v.sets > 20 || !Number.isInteger(v.reps) || v.reps < 1))) return toast('Check the numbers: sets and reps must be whole numbers.', 'err');
+  mutateSlot(id, sl => Object.assign(sl.target, v));
+}
+function assignMenu(recId) {
+  const r = S.records.find(x => x.id === recId), ex = S.ex.get(r.exerciseId);
+  const open = slotProgress(S.session).slots.filter(s => s.status !== 'done' && s.status !== 'skip').sort((a, b) => (S.ex.get(b.exerciseId)?.pattern === ex.pattern) - (S.ex.get(a.exerciseId)?.pattern === ex.pattern));
+  openSheet(`<h3>Count ${esc(ex.name)} towards…</h3><div class="card"><ul class="list">${open.map(s => `<li class="item" onclick="assignRecord('${recId}','${s.id}')"><div class="grow"><b>${esc(S.ex.get(s.exerciseId).name)}</b><div class="small mute">${S.ex.get(s.exerciseId).pattern === ex.pattern ? 'Same movement' : 'Different movement'} · ${s.done}/${s.target.sets} done</div></div></li>`).join('') || '<li class="empty">All planned exercises are complete.</li>'}</ul></div><button class="block" onclick="closeSheet()">Cancel</button>`);
+}
+async function assignRecord(recId, slotId) { const r = S.records.find(x => x.id === recId); closeSheet(); if (await act(() => updateRecord({id:r.id, exerciseId:r.exerciseId, slotId}, r.rev))) toast('Counted towards the plan.'); }
+async function endSession() {
+  const sess = S.session, p = slotProgress(sess), recs = S.records.filter(r => r.sessionId === sess.id);
+  const strength = recs.filter(r => !r.cardio), groups = [...new Set(strength.map(r => S.ex.get(r.exerciseId)?.primary))].map(g => GROUPS[g]);
+  const prs = recs.map(r => ({r, p:prCheck(r)})).filter(x => x.p && !x.p.startsWith('First'));
+  const notDone = p.slots.filter(s => s.status === 'skip' || s.status === 'todo').map(s => S.ex.get(s.exerciseId)?.name);
+  const subs = p.slots.filter(s => s.exerciseId !== s.originalExerciseId).map(s => `${S.ex.get(s.exerciseId)?.name} instead of ${S.ex.get(s.originalExerciseId)?.name}`);
+  const span = recs.length ? Math.round((parseLocal(recs[0].ts) - parseLocal(sess.startedAt)) / 60000) : 0;
+  openSheet(`<h2 style="margin-top:4px">${esc(sess.name)}</h2><div class="grid3"><div class="stat"><b>${strength.length}</b><span class="small mute">exercises</span></div><div class="stat"><b>${strength.reduce((a, r) => a + r.sets, 0)}</b><span class="small mute">working sets</span></div><div class="stat"><b>${strength.reduce((a, r) => a + r.sets * r.reps, 0)}</b><span class="small mute">reps</span></div></div>
+   <dl class="kv" style="margin-top:12px"><dt>Muscles</dt><dd>${groups.join(', ') || '–'}</dd><dt>Cardio</dt><dd>${recs.filter(r => r.cardio).map(r => esc(S.ex.get(r.exerciseId)?.name) + ' ' + perfText(r, {cardio:true})).join('; ') || '–'}</dd>${span > 0 ? `<dt>Duration</dt><dd>${span} min (start to last entry)</dd>` : ''}<dt>Improvements</dt><dd>${prs.map(x => esc(S.ex.get(x.r.exerciseId).name) + ': ' + esc(x.p)).join('<br>') || 'None this time'}</dd>${subs.length ? `<dt>Substituted</dt><dd>${subs.map(esc).join('<br>')}</dd>` : ''}${notDone.length ? `<dt>Not done</dt><dd>${notDone.map(esc).join(', ')}</dd>` : ''}</dl>
+   <p class="small mute" style="margin-top:12px">Each exercise was saved when you logged it. Finishing only closes the plan.</p>
+   <div class="grid2"><button onclick="closeSheet()">Keep going</button><button class="primary" id="finBtn" onclick="mutateSession(s=>{s.finishedAt=localISO()},'Workout finished.')">Finish workout</button></div>`);
+}
+function workoutLine(w) {
+  const st = w.records.filter(r => !r.cardio), c = w.records.length - st.length;
+  return `${st.length} exercise${st.length === 1 ? '' : 's'} · ${st.reduce((a, r) => a + r.sets, 0)} sets${c ? ` · ${c} cardio` : ''}`;
+}
+function showWorkout(key) {
+  const w = workouts().find(x => x.key === key); if (!w) return;
+  const recs = w.records.slice().sort((a, b) => a.ts.localeCompare(b.ts));
+  const s = w.session, subs = s ? s.slots.filter(x => x.exerciseId !== x.originalExerciseId) : [];
+  openSheet(`<div class="row between"><h2 style="margin:0">${esc(s?.name || 'Workout')}</h2><button class="ghost" onclick="closeSheet()" aria-label="Close">✕</button></div>
+   <p class="small mute">${fmtDay(dayOf(w.start))}, ${fmtTime(w.start)} to ${fmtTime(w.end)}${dayOf(w.end) !== dayOf(w.start) ? ' next day' : ''} · ${workoutLine(w)}</p>
+   <div class="card"><ul class="list">${recs.map(recItem).join('')}</ul></div>${subs.length ? `<p class="small mute">Substituted: ${subs.map(x => esc(S.ex.get(x.exerciseId)?.name) + ' for ' + esc(S.ex.get(x.originalExerciseId)?.name)).join('; ')}</p>` : ''}`);
+}
+
+/* ---------- Train ---------- */
+VIEWS.train = () => {
+  const freq = {}; S.records.forEach(r => freq[r.exerciseId] = (freq[r.exerciseId] || 0) + 1);
+  const recent = [...new Set(S.records.map(r => r.exerciseId))].slice(0, 6).map(id => S.ex.get(id)).filter(Boolean);
+  const frequent = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id]) => S.ex.get(id)).filter(e => e && !recent.includes(e));
+  let h = `<h1>Train</h1>${S.session ? `<p class="small mute">Entries go into ${esc(S.session.name)}.</p>` : ''}<div class="search"><input id="q" type="search" placeholder="Search exercises" autocomplete="off" value="${esc(S.filter.q)}" oninput="S.filter.q=this.value;$('#results').innerHTML=resultsHTML()" aria-label="Search exercises"></div>
+   <div class="chips">${BROWSE.map(([k, l]) => `<button class="chip ${S.filter.group === k ? 'on' : ''}" onclick="S.filter.group=S.filter.group==='${k}'?null:'${k}';render()">${l}</button>`).join('')}</div>
+   <div id="results">${resultsHTML()}</div>`;
+  if (!S.filter.q && !S.filter.group) h += (recent.length ? `<h2>Recent</h2><div class="card"><ul class="list">${recent.map(exItem).join('')}</ul></div>` : '') + (frequent.length ? `<h2>Frequent</h2><div class="card"><ul class="list">${frequent.map(exItem).join('')}</ul></div>` : '') + (!recent.length ? '<div class="card empty">Search or pick a muscle group to find an exercise.</div>' : '');
+  h += `<h2>Rest timer</h2><div class="grid3">${[60, 90, 120, 150, 180].map(s => `<button onclick="startTimer(${s})">${restLabel(s)}</button>`).join('')}<button onclick="customTimer()">Custom</button></div>
+   <p class="small mute">Rest times are guidance. If reps drop sharply between sets, rest longer.</p>
+   <button class="block" style="margin-top:10px" onclick="editExercise()">+ New exercise</button>`;
+  return h;
+};
+function matches(ex) {
+  const f = S.filter, q = f.q.trim().toLowerCase();
+  if (f.group) { const gs = BROWSE.find(b => b[0] === f.group)[2]; if (!gs.includes(ex.primary)) return false; }
+  if (f.equip && ex.equipment !== f.equip) return false;
+  return !q || q.split(/\s+/).every(w => [ex.name, ...(ex.aliases || []), GROUPS[ex.primary], PATTERNS[ex.pattern]].join(' ').toLowerCase().includes(w));
+}
+function resultsHTML(clickFn = null) {
+  if (!S.filter.q && !S.filter.group && !clickFn) return '';
+  const list = [...S.ex.values()].filter(matches).sort((a, b) => a.name.localeCompare(b.name));
+  if (!list.length) return `<div class="card empty">No match.${S.filter.q ? ` <button class="ghost" onclick="editExercise(null,$('#q')?.value||'')">Add “${esc(S.filter.q)}”</button>` : ''}</div>`;
+  return `<div class="card"><ul class="list">${list.map(e => clickFn ? `<li class="item" onclick="${clickFn}('${e.id}')"><div class="grow"><div style="font-weight:600">${esc(e.name)}</div><div class="small mute">${exLine(e)}</div></div></li>` : exItem(e)).join('')}</ul></div>`;
+}
+let pickCb;
+function pickExercise(cb) { pickCb = cb; S.filter.q = ''; openSheet(`<h3>Choose exercise</h3><input type="search" placeholder="Search" aria-label="Search" oninput="S.filter.q=this.value;$('#pickRes').innerHTML=resultsHTML('pickDone')"><div id="pickRes">${resultsHTML('pickDone')}</div>`); }
+function pickDone(id) { S.filter.q = ''; const cb = pickCb; pickCb = null; closeSheet(); cb && cb(id); }
+const openLogPicker = () => pickExercise(id => openLog(id));
+function customTimer() { openSheet(`<h3>Custom rest</h3><div class="field"><label>Seconds</label>${stepper('ct', 75, 15)}</div><button class="primary block" onclick="startTimer(parseInt($('#ct').value)||60);closeSheet()">Start</button>`); }
+
+/* ---------- log form: previous, plan, suggestion and actual are shown separately ---------- */
+let pending = null;
+/* Logger: the four kinds of value are labelled separately: Previous (last time), Planned
+   (this workout's target), Suggestion (progression rule) and What you did (the inputs). */
+function openLog(exId, {slotId = null, recId = null} = {}) {
+  const ex = S.ex.get(exId); if (!ex) return toast('That exercise is no longer in the catalogue.', 'err');
+  const rec = recId ? S.records.find(r => r.id === recId) : null;
+  const cands = rec || slotId ? [] : slotCandidates(exId);
+  if (!rec && !slotId && cands.length === 1) slotId = cands[0].id;
+  const slot = slotId ? slotOf(slotId) : null;
+  const sg = suggestion(ex), prev = rec ? null : lastRec(ex.id);
+  pending = {id:rec ? rec.id : uid(), exId, edit:!!rec, rev:rec?.rev, rating:rec?.rating || null, slotId:rec ? rec.slotId : slotId, sessionId:rec ? rec.sessionId : (S.session?.id || null)};
+  const t = slot?.target;
+  const v = rec ? rec : t ? {weight:t.weight, reps:t.reps, sets:t.sets, durationMin:t.dur} : prev ? prev : {weight:sg.weight, reps:sg.reps, sets:sg.sets, durationMin:sg.dur, distanceM:sg.dist, level:sg.level};
+  const box = (label, body) => `<div class="ref"><div class="small mute">${label}</div><div class="num" style="font-weight:700">${body}</div></div>`;
+  let h = `<div class="row between"><div class="grow"><h2 style="margin:0">${esc(ex.name)}</h2><div class="small mute">${exLine(ex)}${ex.settings ? ' · ' + esc(ex.settings) : ''}</div></div><button class="ghost" onclick="closeSheet()" aria-label="Close">✕</button></div>`;
+  if (rec) h += `<div class="notice neutral">Editing the entry from ${fmtDay(dayOf(rec.ts))}, ${fmtTime(rec.ts)}</div>`;
+  else {
+    h += `<div class="refs">` + (prev ? box('Previous', perfText(prev, ex)) : box('Previous', '<span style="color:var(--warn)">None</span>'));
+    if (t) h += box('Planned', targetText(t, ex));
+    if (!ex.cardio && sg.source === 'history') h += box('Suggestion', sg.action === 'increase' || sg.action === 'reduce' ? `${fmtKg(sg.weight)} kg × ${sg.reps}` : sg.action === 'ready' ? 'Ready to add' : `${fmtKg(sg.weight)} kg × ${sg.reps}`);
+    else if (!ex.cardio && !prev) h += box('Start', sg.weight != null ? `${fmtKg(sg.weight)} kg × ${sg.reps}` : 'Choose');
+    h += `</div>`;
+    if (!ex.cardio && sg.note) h += `<details class="small" style="margin:4px 2px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">${esc(sg.note.split('. ')[0])}.${sg.weight != null && sg.source === 'history' && (sg.weight !== num($('#fW')?.value)) ? '' : ''}</summary><p style="margin:0 0 6px">${esc(sg.note)}</p>${sg.weight != null ? `<button class="ghost" onclick="$('#fW').value='${sg.weight}';$('#fR').value='${sg.reps}'">Use suggestion</button>` : ''}</details>`;
+    if (cands.length > 1) h += `<div class="field"><label>Which planned exercise does this count towards?</label><div class="chips wrap" id="slotPick">${cands.map((c, i) => `<button type="button" class="chip" data-slot="${c.id}" onclick="pickSlot('${c.id}',this)">#${S.session.slots.findIndex(x => x.id === c.id) + 1} · ${c.done}/${c.target.sets} done</button>`).join('')}<button type="button" class="chip on" data-slot="" onclick="pickSlot(null,this)">Not part of the plan</button></div></div>`;
+    else if (slot) h += `<p class="small mute" style="margin:2px">Counts towards: ${esc(S.ex.get(slot.exerciseId)?.name)} in ${esc(S.session.name)}</p>`;
+  }
+  if (ex.cardio) h += `<div class="field"><label for="fD">Duration (min)</label>${stepper('fD', v.durationMin, 1, 'decimal')}</div><div class="field"><label for="fDi">Distance (m)</label>${stepper('fDi', v.distanceM, 100)}</div><div class="field"><label for="fL">Level / resistance</label>${stepper('fL', v.level, 1)}</div>`;
+  else h += `<div class="field"><label for="fW">What you did · weight (kg), ${(CONV[ex.conv] || '').replace(/^Weight is /, '').toLowerCase()}</label>${stepper('fW', v.weight, ex.incr || 2, 'decimal')}</div>
+    <div class="grid2"><div class="field"><label for="fR">Reps${ex.perSide ? '/side' : ''} (${ex.repMin}–${ex.repMax})</label>${stepper('fR', v.reps, 1)}</div><div class="field"><label for="fS">Sets done</label>${stepper('fS', v.sets, 1)}</div></div>
+    <div class="field"><label>How did it feel? (optional)</label><div class="rate" id="rate">${Object.entries(RATINGS).map(([k, l]) => `<button type="button" class="chip ${pending.rating === k ? 'on' : ''}" onclick="setRating('${k}',this)">${l}</button>`).join('')}</div></div>`;
+  h += `<details ${rec ? 'open' : ''}><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Time and notes</summary><div class="field"><label for="fT">Date and time</label><input id="fT" type="datetime-local" step="1" value="${rec ? rec.ts : ''}"><div class="small mute">Leave blank to use the time you save. An earlier time outside this workout is saved without linking to it.</div></div><div class="field"><label for="fN">Notes</label><textarea id="fN">${esc(rec?.notes || '')}</textarea></div></details>
+   <div class="grid2" style="margin-top:6px">${!rec ? `<button onclick="busyAlts('${ex.id}','${slotId || ''}')">Equipment busy</button>` : `<button class="danger" onclick="removeRecord('${rec.id}',${rec.rev})">Delete</button>`}<button onclick="closeSheet();go('exercises','${ex.id}')">Guide and history</button></div>
+   <div class="sheetbar">${!ex.cardio ? `<button onclick="startTimer(${ex.rest})" aria-label="Start ${restLabel(ex.rest)} rest">Rest ${fmtSecs(ex.rest)}</button>` : ''}<button id="saveBtn" class="primary grow" onclick="submitLog()">${rec ? 'Save changes' : 'Save exercise'}</button></div>`;
+  openSheet(h);
+}
+function pickSlot(id, el) { pending.slotId = id; document.querySelectorAll('#slotPick .chip').forEach(c => c.classList.remove('on')); el.classList.add('on'); }
+function setRating(k, el) { pending.rating = pending.rating === k ? null : k; document.querySelectorAll('#rate .chip').forEach(c => c.classList.remove('on')); if (pending.rating) el.classList.add('on'); }
+const editRecord = id => { const r = S.records.find(x => x.id === id); if (r) openLog(r.exerciseId, {recId:id}); };
+async function submitLog() {
+  const p = pending; if (!p) return; const ex = S.ex.get(p.exId), btn = $('#saveBtn');
+  const tsIn = $('#fT').value; const ts = tsIn ? (tsIn.length === 16 ? tsIn + ':00' : tsIn.slice(0, 19)) : localISO();
+  const rec = {id:p.id, exerciseId:ex.id, ts, notes:$('#fN').value.trim(), rating:ex.cardio ? null : p.rating, sessionId:p.sessionId, slotId:p.slotId,
+    weight:ex.cardio ? null : num($('#fW').value), reps:ex.cardio ? null : num($('#fR').value), sets:ex.cardio ? null : num($('#fS').value),
+    durationMin:ex.cardio ? num($('#fD').value) : null, distanceM:ex.cardio ? num($('#fDi').value) : null, level:ex.cardio ? num($('#fL').value) : null};
+  let note = '';
+  if (rec.sessionId && !p.edit) { const sx = S.sessions.find(x => x.id === rec.sessionId); if (!fitsSession(sx, ts)) { rec.sessionId = null; rec.slotId = null; note = 'Saved outside the current workout because of its time.'; } }
+  if (p.edit && rec.sessionId && rec.ts !== S.records.find(r => r.id === p.id)?.ts) { const sx = S.sessions.find(x => x.id === rec.sessionId); if (!fitsSession(sx, ts)) { rec.sessionId = null; rec.slotId = null; note = 'Removed from its workout because the new time is outside it.'; } }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  let res;
+  try {
+    res = p.edit ? {status:'updated', rec:await updateRecord(rec, p.rev)} : await createRecord(rec);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Try again';
+    return toast(`<b>Not saved.</b> ${esc(e.message)}`, 'err', null, 10000);
+  }
+  if (res.status === 'busy') { btn.disabled = false; btn.textContent = p.edit ? 'Save changes' : 'Save exercise'; return; }
+  closeSheet();
+  if (res.status === 'duplicate') { await refresh(); return toast('Already saved. No duplicate created.'); }
+  const ok = await refresh();
+  const pr = p.edit ? null : prCheck(res.rec);
+  if (res.unlinked) note = `Saved, but not linked to the workout: ${res.unlinked}.`;
+  if (ok) toast(`<b>${p.edit ? 'Updated' : 'Saved'}</b> ${esc(ex.name)} · ${perfText(res.rec, ex)}${pr ? `<div class="small mute">${esc(pr)}</div>` : ''}${note ? `<div class="small mute">${esc(note)}</div>` : ''}`, 'ok',
+    p.edit ? null : {label:'Undo', fn:async () => { if (await act(() => deleteRecord(res.rec.id, res.rec.rev), 'Not undone')) toast('Entry removed. It is in Recently deleted.'); }});
+}
+async function removeRecord(id, rev) {
+  if (!await confirmBox('Delete this entry? You can restore it from Settings, Recently deleted.')) return;
+  if (await act(() => deleteRecord(id, rev), 'Not deleted')) toast('Entry deleted.', 'ok', {label:'Undo', fn:async () => { if (await act(() => restoreRecord(id), 'Not restored')) toast('Entry restored.'); }});
+}
+async function busyAlts(exId, slotId) {
+  const ex = S.ex.get(exId);
+  await act(() => setStation(ex.station, 'busy'));
+  const alts = alternatives(ex).slice(0, 6);
+  openSheet(`<h3>${esc(ex.name)} is busy</h3><p class="small mute">Marked busy for today. Exercises with the same movement come first.</p><div class="card"><ul class="list">${alts.map(a => { const sg = suggestion(a.ex); return `<li class="item" onclick="chooseAlt('${a.ex.id}','${slotId}')"><div class="grow"><div style="font-weight:600">${esc(a.ex.name)}</div><div class="small mute">${a.why}${a.ex.cardio ? '' : ` · ${sg.source === 'history' ? 'suggested' : 'start'} ${fmtKg(sg.weight)} kg × ${sg.reps}`}</div></div><span class="mute">›</span></li>`; }).join('') || `<li class="empty" style="text-align:left">Nothing else free trains this movement or muscle.</li>`}</ul></div>
+   ${!alts.length ? `<div class="grid2" style="margin-bottom:8px"><button onclick="closeSheet();startTimer(120)">Wait 2 min</button>${slotId ? `<button onclick="moveSlotToEnd('${slotId}')">Do it last</button><button onclick="mutateSlot('${slotId}',s=>s.skipped=true)">Skip today</button>` : ''}<button onclick="closeSheet();pickExercise(x=>${slotId ? `swapSlot('${slotId}',x)` : 'openLog(x)'})">Choose any</button></div>` : ''}
+   <div class="grid2"><button onclick="setStation('${ex.station}','ok').then(refresh).then(()=>{closeSheet();toast('Marked available again.')})">It's free now</button><button onclick="closeSheet()">Close</button></div>`);
+}
+async function chooseAlt(id, slotId) {
+  if (slotId && S.session && slotOf(slotId)) { const s = S.session; closeSheet(); if (!await act(() => updateSession(s.id, s.rev, x => substituteSlot(x.slots.find(y => y.id === slotId), id)))) return; }
+  else closeSheet();
+  openLog(id, {slotId:slotId || null});
+}
+
+/* ---------- exercise guide ---------- */
+VIEWS.exercises = () => {
+  if (S.sub) return exerciseDetail(S.ex.get(S.sub));
+  return `<h1>Exercises</h1><div class="search"><input type="search" aria-label="Search exercises" placeholder="Search name, alias or muscle" value="${esc(S.filter.q)}" oninput="S.filter.q=this.value;$('#gl').innerHTML=guideList()"></div>
+   <div class="chips">${BROWSE.map(([k, l]) => `<button class="chip ${S.filter.group === k ? 'on' : ''}" onclick="S.filter.group=S.filter.group==='${k}'?null:'${k}';render()">${l}</button>`).join('')}</div>
+   <div class="chips">${Object.entries(EQUIP).map(([k, l]) => `<button class="chip ${S.filter.equip === k ? 'on' : ''}" onclick="S.filter.equip=S.filter.equip==='${k}'?null:'${k}';render()">${l}</button>`).join('')}</div>
+   <div id="gl">${guideList()}</div><button class="block" onclick="editExercise()">+ New exercise</button>`;
+};
+function guideList() {
+  const byPat = {}; [...S.ex.values()].filter(matches).sort((a, b) => a.name.localeCompare(b.name)).forEach(e => (byPat[e.pattern] = byPat[e.pattern] || []).push(e));
+  return Object.entries(byPat).map(([p, es]) => `<h2>${PATTERNS[p]}</h2><div class="card"><ul class="list">${es.map(e => `<li class="item" onclick="go('exercises','${e.id}')"><div class="grow"><div style="font-weight:600">${esc(e.name)}</div><div class="small mute">${exLine(e)} · ${EQUIP[e.equipment]}</div></div>${e.proposed ? '<span class="tag">Suggested</span>' : ''}${e.needsDetails ? '<span class="tag warn">Check details</span>' : ''}<span class="mute">›</span></li>`).join('')}</ul></div>`).join('') || '<div class="card empty">No exercises match.</div>';
+}
+function exerciseDetail(ex) {
+  if (!ex) { S.sub = null; return VIEWS.exercises(); }
+  const rs = recsFor(ex.id), sg = suggestion(ex), sh = strengthHistory(ex.id);
+  const heaviest = sh.length > 1 ? sh.reduce((a, r) => r.weight > a.weight || (r.weight === a.weight && r.reps > a.reps) ? r : a) : null;
+  return `<button class="ghost" onclick="go('exercises')">‹ Exercises</button><h1>${esc(ex.name)}</h1><div class="mute">${exLine(ex)}</div>
+   <div class="chips wrap" style="margin-top:8px"><span class="tag">${EQUIP[ex.equipment]}</span><span class="tag">${PATTERNS[ex.pattern]}</span>${!ex.cardio ? `<span class="tag">${CONV[ex.conv]}</span><span class="tag">${ex.loads && ex.loads.length ? 'Loads listed' : `Step ${fmtKg(ex.incr)} kg${ex.incrConfirmed ? '' : ' (unconfirmed)'}`}</span>` : ''}${ex.perSide ? '<span class="tag">Reps per side</span>' : ''}${ex.proposed ? '<span class="tag acc">Suggested addition</span>' : ''}</div>
+   <div class="grid2" style="margin-top:12px"><button class="primary" onclick="openLog('${ex.id}')">Log</button>${!ex.cardio ? `<button onclick="startTimer(${ex.rest})">Rest ${restLabel(ex.rest)}</button>` : '<span></span>'}</div>
+   <div class="card"><dl class="kv"><dt>Previous</dt><dd class="num">${rs.length ? perfText(rs[0], ex) + ' · ' + fmtDay(dayOf(rs[0].ts)).slice(4) : 'Not logged yet'}</dd>
+    ${!ex.cardio ? `<dt>${sg.source === 'history' ? 'Suggestion' : 'Start'}</dt><dd>${sg.action === 'ready' ? 'Ready to add weight' : sg.weight != null ? fmtKg(sg.weight) + ' kg × ' + sg.reps + ' × ' + sg.sets : 'Choose a light weight'}<div class="small mute">${esc(sg.note)}</div></dd>
+    <dt>Range</dt><dd>${ex.repMin}–${ex.repMax} reps · ${ex.sets} sets</dd><dt>Rest</dt><dd>${restLabel(ex.rest)}, longer if reps fall away</dd>` : `<dt>Default</dt><dd>${perfText({durationMin:ex.dur, distanceM:ex.dist, level:ex.level}, ex)}</dd>`}
+    ${ex.settings ? `<dt>Settings</dt><dd>${esc(ex.settings)}</dd>` : ''}${heaviest ? `<dt>Heaviest</dt><dd>${perfText(heaviest, ex)}</dd>` : ''}</dl></div>
+   ${ex.notes ? `<div class="notice">${esc(ex.notes)}</div>` : ''}
+   ${ex.cues ? `<h2>How to do it</h2><p>${esc(ex.cues)}</p>` : ''}${ex.mistakes ? `<h2>Common mistakes</h2><p>${esc(ex.mistakes)}</p>` : ''}
+   ${(ex.alts || []).length ? `<h2>Alternatives</h2><div class="chips wrap">${ex.alts.map(id => S.ex.get(id)).filter(Boolean).map(a => `<button class="chip" onclick="go('exercises','${a.id}')">${esc(a.name)}</button>`).join('')}</div>` : ''}
+   <h2>History</h2>${historyChart(ex, sh)}<div class="card"><ul class="list">${rs.map(recItem).join('') || '<li class="empty">No entries yet.</li>'}</ul></div>
+   <button class="block" onclick="editExercise('${ex.id}')">Edit exercise</button>`;
+}
+function historyChart(ex, rs) {
+  if (ex.cardio) return '';
+  if (rs.length < 2) return rs.length === 1 ? '<p class="small mute">One session so far, so there is no trend to show yet.</p>' : '';
+  const pts = rs.slice().reverse(), W = 320, H = 140, P = 28, ws = pts.map(r => r.weight), lo = Math.min(...ws), hi = Math.max(...ws), span = hi - lo || 1;
+  const x = i => P + (W - P * 2) * (i / (pts.length - 1)), y = w => H - P - (H - P * 2) * ((w - lo) / span);
+  return `<div class="card"><div class="small mute">Working weight (kg), labelled with reps</div><svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weight over time">
+   <polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${pts.map((r, i) => x(i) + ',' + y(r.weight)).join(' ')}"/>
+   ${pts.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.weight)}" r="4" fill="var(--acc)"/><text x="${x(i)}" y="${y(r.weight) - 8}" text-anchor="middle">${r.reps}</text>`).join('')}
+   <text x="2" y="${y(hi) + 4}">${fmtKg(hi)}</text>${hi !== lo ? `<text x="2" y="${y(lo) + 4}">${fmtKg(lo)}</text>` : ''}
+   <text x="${x(0)}" y="${H - 6}" text-anchor="start">${dayOf(pts[0].ts).slice(5)}</text><text x="${x(pts.length - 1)}" y="${H - 6}" text-anchor="end">${dayOf(pts[pts.length - 1].ts).slice(5)}</text></svg></div>`;
+}
+function editExercise(id = null, name = '') {
+  const ex = id ? S.ex.get(id) : E({id:'', name, primary:'chest', equipment:'machine', station:'', pattern:'horizontal_push', w:null, reps:10, repMin:8, repMax:12, sets:3, rest:90, conv:'stack', incr:5, custom:true});
+  const opt = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${l}</option>`).join('');
+  const altPool = [...S.ex.values()].filter(e => e.id !== ex.id && !!e.cardio === !!ex.cardio && (e.pattern === ex.pattern || e.primary === ex.primary || (ex.alts || []).includes(e.id)));
+  openSheet(`<h3>${id ? 'Edit exercise' : 'New exercise'}</h3><div id="xErr"></div>
+   <div class="field"><label for="xN">Name</label><input id="xN" value="${esc(ex.name)}" maxlength="80"></div>
+   <div class="field"><label for="xA">Other names, comma separated</label><input id="xA" value="${esc((ex.aliases || []).join(', '))}"></div>
+   <div class="grid2"><div class="field"><label for="xP">Primary muscle</label><select id="xP">${opt(GROUPS, ex.primary)}</select></div><div class="field"><label for="xM">Movement</label><select id="xM">${opt(PATTERNS, ex.pattern)}</select></div></div>
+   <div class="field"><label>Secondary muscles</label><div class="chips wrap" id="xSec">${Object.entries(GROUPS).filter(([k]) => k !== 'cardio').map(([k, l]) => `<button type="button" class="chip ${(ex.secondary || []).includes(k) ? 'on' : ''}" data-g="${k}" onclick="this.classList.toggle('on')">${l}</button>`).join('')}</div></div>
+   <div class="grid2"><div class="field"><label for="xE">Equipment</label><select id="xE">${opt(EQUIP, ex.equipment)}</select></div><div class="field"><label for="xC">Weight means</label><select id="xC">${opt(CONV, ex.conv)}</select></div></div>
+   <div class="field"><label for="xSt">Station (exercises on the same machine or bench share this)</label><input id="xSt" value="${esc(ex.station || '')}" placeholder="e.g. cable, bench_flat"></div>
+   <div class="grid3"><div class="field"><label for="xW">Default kg</label><input id="xW" inputmode="decimal" value="${ex.w ?? ''}"></div><div class="field"><label for="xR">Default reps</label><input id="xR" inputmode="numeric" value="${ex.reps ?? ''}"></div><div class="field"><label for="xS">Sets</label><input id="xS" inputmode="numeric" value="${ex.sets ?? 3}"></div>
+   <div class="field"><label for="xLo">Rep min</label><input id="xLo" inputmode="numeric" value="${ex.repMin ?? 8}"></div><div class="field"><label for="xHi">Rep max</label><input id="xHi" inputmode="numeric" value="${ex.repMax ?? 12}"></div><div class="field"><label for="xRe">Rest (s)</label><input id="xRe" inputmode="numeric" value="${ex.rest ?? 90}"></div>
+   <div class="field"><label for="xI">Typical step (kg)</label><input id="xI" inputmode="decimal" value="${ex.incr ?? 2}"></div><div class="field"><label for="xMp">Max increase %</label><input id="xMp" inputmode="numeric" value="${ex.maxPct ?? 10}"></div></div>
+   <label class="row" style="min-height:48px"><input id="xIc" type="checkbox" style="width:24px;min-height:24px" ${ex.incrConfirmed ? 'checked' : ''}> I have checked this step exists on this equipment</label>
+   <div class="field"><label for="xLd">Available loads in kg, comma separated (optional, overrides the step)</label><input id="xLd" inputmode="decimal" value="${(ex.loads || []).join(', ')}" placeholder="e.g. 38, 45, 52, 59"></div>
+   <label class="row" style="min-height:44px"><input id="xPs" type="checkbox" style="width:24px;min-height:24px" ${ex.perSide ? 'checked' : ''}> Reps are per side</label>
+   <div class="field"><label>Alternatives</label><div class="chips wrap" id="xAlt">${altPool.map(e => `<button type="button" class="chip ${(ex.alts || []).includes(e.id) ? 'on' : ''}" data-a="${e.id}" onclick="this.classList.toggle('on')">${esc(e.name)}</button>`).join('') || '<span class="small mute">Save first; alternatives with the same muscle or movement appear here.</span>'}</div></div>
+   <div class="field"><label for="xSe">Settings / bench position</label><input id="xSe" value="${esc(ex.settings)}"></div>
+   <div class="field"><label for="xCu">Technique cues</label><textarea id="xCu">${esc(ex.cues)}</textarea></div>
+   <div class="field"><label for="xMi">Common mistakes</label><textarea id="xMi">${esc(ex.mistakes)}</textarea></div>
+   <div class="field"><label for="xNo">Notes</label><textarea id="xNo">${esc(ex.notes)}</textarea></div>
+   <button class="primary block" id="xSave" onclick="saveExerciseForm('${ex.id}')">Save exercise</button><button class="block" style="margin-top:8px" onclick="closeSheet()">Cancel</button>`);
+  S.editingUpdatedAt = id ? ex.updatedAt : undefined;
+}
+async function saveExerciseForm(id) {
+  const base = id ? S.ex.get(id) : E({});
+  const name = $('#xN').value.trim();
+  let nid = id; if (!nid) { nid = 'custom_' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'x'); while (S.ex.has(nid)) nid += '_2'; }
+  const n = v => num(v);
+  const eq = $('#xE').value, cardio = eq === 'cardio' || $('#xP').value === 'cardio';
+  const ex = {...base, id:nid, name, aliases:$('#xA').value.split(',').map(s => s.trim()).filter(Boolean), primary:$('#xP').value, pattern:$('#xM').value,
+    secondary:[...document.querySelectorAll('#xSec .on')].map(b => b.dataset.g), alts:[...document.querySelectorAll('#xAlt .on')].map(b => b.dataset.a),
+    equipment:eq, conv:$('#xC').value, station:$('#xSt').value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_') || nid,
+    w:n($('#xW').value), reps:n($('#xR').value), sets:n($('#xS').value), repMin:n($('#xLo').value), repMax:n($('#xHi').value), rest:n($('#xRe').value), incr:n($('#xI').value),
+    perSide:$('#xPs').checked, incrConfirmed:$('#xIc').checked, maxPct:n($('#xMp').value),
+    loads:$('#xLd').value.trim() ? $('#xLd').value.split(',').map(x => num(x)).sort((a, b) => a - b) : null, settings:$('#xSe').value.trim(), cues:$('#xCu').value.trim(), mistakes:$('#xMi').value.trim(), notes:$('#xNo').value.trim(), cardio, needsDetails:false, custom:base.custom ?? !id};
+  if (ex.loads && ex.loads.some(Number.isNaN)) ex.loads = ex.loads.map(x => Number.isNaN(x) ? -1 : x);
+  const errs = validateExercise(ex).concat(Object.entries({w:ex.w, reps:ex.reps, sets:ex.sets, repMin:ex.repMin, repMax:ex.repMax, rest:ex.rest, incr:ex.incr, maxPct:ex.maxPct}).filter(([, v]) => Number.isNaN(v)).map(([k]) => `${k} must be a number.`));
+  if (errs.length) { $('#xErr').innerHTML = `<div class="notice" role="alert">${errs.map(esc).join('<br>')}</div>`; $('#sheet').scrollTop = 0; return; }
+  try { await saveExerciseDef(ex, S.editingUpdatedAt); } catch (e) { $('#xErr').innerHTML = `<div class="notice" role="alert">${esc(e.message)}</div>`; $('#sheet').scrollTop = 0; return; }
+  closeSheet(); S.tab = 'exercises'; S.sub = nid; await refresh(); toast(`Saved ${esc(name)}.`);
+}
+
+/* ---------- progress ---------- */
+VIEWS.progress = () => {
+  const ws = S.progWeek || weekStart(today()), st = weekStats(ws), prev = weekStats(addDays(ws, -7)), lt = lastTrained(), t = today();
+  const groups = Object.keys(targets()), maxSets = Math.max(6, ...groups.map(g => (st.prim[g] || 0) + (st.sec[g] || 0)));
+  const latest = workouts()[0];
+  return `<h1>Progress</h1>
+   ${latest ? `<div class="card item" style="margin:8px 0" onclick="showWorkout('${latest.key}')"><div class="grow"><div class="small mute">Latest workout</div><div style="font-weight:600">${esc(latest.session?.name || 'Workout')} · ${fmtDayShort(dayOf(latest.start))}</div><div class="small mute">${workoutLine(latest)}</div></div><span class="mute">›</span></div>` : ''}
+   <div class="row between"><button class="ghost" onclick="S.progWeek=addDays('${ws}',-7);render()">‹ Prev</button><b>Week of ${fmtDayShort(ws).slice(4)}</b><button class="ghost" ${addDays(ws, 7) > t ? 'disabled' : ''} onclick="S.progWeek=addDays('${ws}',7);render()">Next ›</button></div>
+   <div class="grid2"><div class="stat"><b>${st.days.size}</b><span class="small mute">gym days${prev.days.size ? ` (prev ${prev.days.size})` : ''}</span></div><div class="stat"><b>${st.sets}</b><span class="small mute">working sets${prev.sets ? ` (prev ${prev.sets})` : ''}</span></div><div class="stat"><b>${st.exercises}</b><span class="small mute">exercises</span></div><div class="stat"><b>${fmtKg(st.cardioMin)}</b><span class="small mute">cardio min${st.cardioM ? ` · ${fmtKg(st.cardioM)} m` : ''}</span></div></div>
+   <h2>Sets per muscle group</h2><div class="card"><div class="small mute" style="margin-bottom:6px"><span class="tag acc">Direct</span> main target · <span class="tag sec">Indirect</span> secondary muscle, shown separately and not added to the direct count. Recommendations count indirect sets as half.</div>
+   ${groups.map(g => { const p = st.prim[g] || 0, s = st.sec[g] || 0; return `<div class="bar"><span>${GROUPS[g]}</span><span class="tr"><span class="p" style="width:${100 * p / maxSets}%"></span><span class="s" style="left:${100 * p / maxSets}%;width:${100 * s / maxSets}%"></span></span><span class="num small">${p}${s ? '+' + s : ''}</span></div>`; }).join('')}</div>
+   <div class="grid2"><div class="stat"><b>${st.push}:${st.pull}</b><span class="small mute">push : pull sets</span></div><div class="stat"><b>${st.upper}:${st.lower}</b><span class="small mute">upper : lower sets</span></div></div>
+   <h2>Weekly review</h2><div class="card">${weeklyReview(st, prev)}</div>
+   <h2>Days since trained</h2><div class="card"><div class="chips wrap">${groups.map(g => { const d = lt[g] ? daysBetween(lt[g], t) : null; return `<span class="tag ${d != null && d >= 7 ? 'warn' : d != null && d <= 2 ? 'acc' : ''}">${GROUPS[g]} ${d == null ? 'not logged' : d === 0 ? 'today' : d + 'd'}</span>`; }).join('')}</div></div>
+   <h2>Last 8 weeks</h2>${trendChart()}
+   <h2>History</h2>${historyList()}`;
+};
+function weeklyReview(st, prev) {
+  if (!st.rs.length) return '<p class="mute">No training logged this week.</p>';
+  const out = [];
+  out.push(`${st.days.size} gym day${st.days.size === 1 ? '' : 's'}, ${st.sets} working sets and ${st.reps} reps${st.cardioMin ? `, plus ${fmtKg(st.cardioMin)} min of cardio` : ''}.`);
+  if (prev.sets) out.push(`${st.sets >= prev.sets ? 'Up' : 'Down'} from ${prev.sets} sets the week before.`);
+  const ranked = Object.entries(st.prim).filter(([g]) => g !== 'cardio').sort((a, b) => b[1] - a[1]);
+  if (ranked.length) out.push(`Most direct work: ${ranked.slice(0, 2).map(([g, n]) => `${GROUPS[g].toLowerCase()} (${n})`).join(', ')}.`);
+  const missing = ['chest','shoulders','back','biceps','triceps','quads','hamstrings'].filter(g => !st.prim[g]).map(g => GROUPS[g].toLowerCase());
+  if (missing.length) out.push(historySpan() >= 14 ? `No direct sets for ${listify(missing)}.` : `Not logged yet: ${listify(missing)}. With under two weeks of history this may just be untracked.`);
+  const prs = st.rs.map(prCheck).filter(p => p && !p.startsWith('First'));
+  if (prs.length) out.push(`${prs.length} improvement${prs.length > 1 ? 's' : ''} on earlier performances.`);
+  if (st.pull && st.push > st.pull * 1.5) out.push('Pressing outweighs pulling by more than 1.5 to 1. A row or rear-delt movement would balance it.');
+  if (!st.lower && historySpan() >= 14) out.push('No lower-body work this week.');
+  return `<ul style="margin:0;padding-left:18px">${out.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`;
+}
+function trendChart() {
+  const t = weekStart(today()), weeks = [...Array(8)].map((_, i) => addDays(t, -7 * (7 - i))), vals = weeks.map(w => weekStats(w).sets);
+  if (vals.filter(Boolean).length < 2) return '<p class="small mute">The trend appears once you have two or more weeks of training.</p>';
+  const mx = Math.max(...vals, 1), W = 320, H = 110;
+  return `<div class="card"><div class="small mute">Working sets per week</div><svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Working sets per week">${vals.map((v, i) => { const bw = W / 8 - 8, x = i * (W / 8) + 4, bh = (H - 30) * v / mx; return `<rect x="${x}" y="${H - 18 - bh}" width="${bw}" height="${bh}" rx="3" fill="var(--acc)" opacity="${i === 7 ? 1 : .55}"/><text x="${x + bw / 2}" y="${H - 22 - bh}" text-anchor="middle">${v || ''}</text><text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle">${weeks[i].slice(8)}/${weeks[i].slice(5, 7)}</text>`; }).join('')}</svg></div>`;
+}
+function historyList() {
+  const ws = workouts(); if (!ws.length) return '<div class="card empty">Nothing recorded yet. Log your first exercise from Train.</div>';
+  return ws.slice(0, 40).map(w => `<div class="card"><div class="row between"><h3>${esc(w.session?.name || 'Workout')} · ${fmtDayShort(dayOf(w.start))}</h3><span class="small mute">${workoutLine(w)}</span></div><ul class="list">${w.records.map(recItem).join('')}</ul></div>`).join('');
+}
+
+/* ---------- settings ---------- */
+VIEWS.settings = () => {
+  const lb = S.lastBackup;
+  return `<h1>Settings</h1>
+   <h2>Your data</h2><div class="card"><dl class="kv"><dt>Entries</dt><dd>${S.records.length}</dd><dt>Workouts</dt><dd>${S.sessions.length}</dd><dt>Exercises</dt><dd>${S.ex.size}</dd><dt>Last backup</dt><dd>${lb ? fmtDay(lb.slice(0, 10)) + ' ' + fmtTime(lb) : 'Never'}</dd><dt>Not backed up</dt><dd>${pendingChanges()} change${pendingChanges() === 1 ? '' : 's'}</dd><dt>Storage</dt><dd>${S.persist === true ? 'Persistent' : S.persist === false ? 'Not marked persistent. Back up regularly.' : 'Unknown'}</dd></dl>
+    <div class="grid2" style="margin-top:12px"><button class="primary" onclick="exportData('json')">Back up</button><button onclick="exportData('csv')">Export CSV</button></div>
+    <label class="btn block" style="display:flex;align-items:center;justify-content:center;margin-top:8px">Restore or import a file<input type="file" accept=".json,.csv,.txt,application/json,text/csv,text/plain" class="hidden" onchange="importFile(this.files[0]);this.value=''"></label>
+    <p class="small mute">A backup holds everything: entries, deleted entries, workouts, exercises, templates and preferences. Restoring merges: it never wipes what is here, and entries you deleted stay deleted.</p>
+    <label class="btn block danger" style="display:flex;align-items:center;justify-content:center;margin-top:8px">Replace everything from a backup…<input type="file" accept=".json,application/json" class="hidden" onchange="startReplace(this.files[0]);this.value=''"></label>
+    ${S.safety ? `<button class="block" style="margin-top:8px" onclick="undoReplace()">Restore the copy kept before the last replacement (${fmtDayShort(S.safety.at.slice(0, 10))} ${fmtTime(S.safety.at)})</button>` : ''}</div>
+   <h2>Weekly set targets</h2><div class="card"><p class="small mute">Provisional rules of thumb used only to suggest workouts, not prescriptions. Count working sets per week; secondary involvement counts as half. Set 0 to ignore a muscle.</p>
+    <div class="grid3">${Object.entries(targets()).map(([g, v]) => `<div class="field" style="margin:4px 0"><label for="wt_${g}">${GROUPS[g]}</label><input id="wt_${g}" inputmode="numeric" value="${v}"></div>`).join('')}</div>
+    <div class="grid2"><button onclick="saveTargets()">Save targets</button><button onclick="savePrefs({weeklyTargets:null}).then(()=>toast('Targets reset.'))">Reset</button></div></div>
+   <h2>Workout templates</h2><div class="card"><ul class="list">${S.templates.map(t => `<li class="item" onclick="editTemplate('${t.id}')"><div class="grow"><div style="font-weight:600">${esc(t.name)}</div><div class="small mute">${t.items.length} exercises · about ${estMinutes(t.items.map(id => ({exerciseId:id, sets:3})))} min</div></div><span class="mute">›</span></li>`).join('')}</ul><button class="block" onclick="editTemplate()">+ New template</button></div>
+   <h2>Equipment</h2><div class="card"><p class="small mute">Busy clears itself tomorrow. Unavailable stays until you change it.</p>${stationList()}</div>
+   <h2>Rest timer on the lock screen</h2><div class="card"><p class="small">The app cannot sound an alarm while the phone is locked. For that, create a one-action Shortcut named “${esc(S.prefs.shortcutName)}”: <i>Start Timer</i> for <i>Shortcut Input</i> seconds. With this on, starting, restarting or extending a rest also sets the iOS timer to the same end time. Stopping a rest here cannot stop the iOS timer; the app tells you when one is still running.</p>
+    <label class="row" style="min-height:44px"><input type="checkbox" id="nativeT" style="width:24px;min-height:24px" ${S.prefs.nativeTimer ? 'checked' : ''} onchange="savePrefs({nativeTimer:this.checked})"> Also set the iOS timer</label></div>
+   <h2>Recently deleted</h2><div class="card">${S.tombstones.length ? `<ul class="list">${S.tombstones.slice(0, 30).map(tb => `<li class="item" style="cursor:default"><div class="grow small"><b>${esc(S.ex.get(tb.record.exerciseId)?.name || tb.record.exerciseId)}</b><br>${fmtDay(dayOf(tb.record.ts))} ${fmtTime(tb.record.ts)} · ${perfText(tb.record, S.ex.get(tb.record.exerciseId))}</div><button onclick="act(()=>restoreRecord('${tb.id}'),'Not restored').then(r=>r&&toast('Restored.'))">Restore</button></li>`).join('')}</ul>` : '<p class="mute small">Nothing deleted.</p>'}</div>
+   <p class="small mute" style="text-align:center;margin-top:20px">Gym companion ${APP_VERSION} · ${IS_TEST ? 'TEST DATABASE' : 'all data stays on this device'}</p>`;
+};
+async function saveTargets() {
+  const out = {};
+  for (const g of Object.keys(WEEKLY_TARGET)) { const v = num($('#wt_' + g).value); if (!Number.isInteger(v) || v < 0 || v > 40) return toast(`${GROUPS[g]}: use a whole number from 0 to 40.`, 'err'); out[g] = v; }
+  await savePrefs({weeklyTargets:out}); toast('Targets saved.');
+}
+async function startReplace(file) {
+  if (!file) return;
+  let pv; try { pv = await previewReplace(await file.text()); } catch (e) { return toast('Could not read the file: ' + esc(e.message), 'err'); }
+  showReplacePreview(pv, file.name);
+}
+async function undoReplace() { const t = await safetyBackupText(); if (!t) return toast('No safety copy found.', 'err'); showReplacePreview(await previewReplace(t), 'the safety copy'); }
+let replacePreview = null;
+function showReplacePreview(pv, label) {
+  replacePreview = pv;
+  if (!pv.ok) return openSheet(`<h3>Cannot replace from ${esc(label)}</h3><div class="notice" role="alert">${(pv.errors || []).slice(0, 15).map(esc).join('<br>')}${pv.errorCount > 15 ? `<br>…and ${pv.errorCount - 15} more` : ''}</div><p class="small">Nothing has been changed.</p><button class="primary block" onclick="closeSheet()">Close</button>`);
+  const rows = [['Entries','records'],['Deleted entries','tombstones'],['Workouts','sessions'],['Exercises','exercises'],['Templates','templates']];
+  openSheet(`<h3>Replace everything?</h3><p class="small">From ${esc(label)}${pv.exportedAt ? `, made ${fmtDay(pv.exportedAt.slice(0, 10))} ${fmtTime(pv.exportedAt)}` : ''}. All checks passed.</p>
+   <table class="cmp"><tr><th></th><th>Now</th><th>After</th></tr>${rows.map(([l, k]) => `<tr><td>${l}</td><td>${pv.current[k]}</td><td>${pv.incoming[k]}</td></tr>`).join('')}</table>
+   <p class="small">Everything currently in the app is swapped for the backup. A safety copy of the current data is kept, and you can restore it from Settings.</p>
+   <label class="row" style="min-height:48px"><input type="checkbox" id="repOk" style="width:24px;min-height:24px" onchange="$('#repGo').disabled=!this.checked"> I understand this replaces my current data</label>
+   <div class="grid2"><button onclick="closeSheet()">Cancel</button><button id="repGo" class="primary" style="background:var(--bad);color:#fff" disabled onclick="doReplace()">Replace</button></div>`);
+}
+async function doReplace() {
+  const pv = replacePreview; closeSheet();
+  const out = await act(() => replaceAll(pv), 'Not replaced');
+  if (out) toast(`Replaced. ${out.replaced.records} entries, ${out.replaced.sessions} workouts. The previous data is kept as a safety copy.`);
+}
+async function savePrefs(p) { await act(() => metaSet('prefs', {...S.prefs, ...p})); announce('meta'); }
+function stationList() {
+  const st = {}; for (const e of S.ex.values()) if (e.station && e.equipment !== 'dumbbell') (st[e.station] = st[e.station] || []).push(e.name);
+  return `<ul class="list">${Object.entries(st).map(([k, ns]) => `<li class="item" style="cursor:default"><div class="grow"><div class="small" style="font-weight:600">${esc(ns.join(' / '))}</div></div><select style="width:auto;min-height:44px" aria-label="Status of ${esc(ns[0])}" onchange="act(()=>setStation('${k}',this.value))">${[['ok','Available'],['busy','Busy today'],['off','Unavailable']].map(([v, l]) => `<option value="${v}" ${(S.unavailable.has(k) ? 'off' : S.busy.has(k) ? 'busy' : 'ok') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></li>`).join('')}</ul>`;
+}
+function editTemplate(id = null) {
+  S.editTpl = id ? structuredClone(S.templates.find(x => x.id === id)) : {id:'t_' + uid().slice(0, 8), name:'My template', focus:'custom', order:50, items:[]};
+  renderTplSheet();
+}
+function renderTplSheet() {
+  const t = S.editTpl;
+  openSheet(`<h3>Template</h3><div class="field"><label for="tN">Name</label><input id="tN" value="${esc(t.name)}" oninput="S.editTpl.name=this.value"></div>
+   <p class="small mute">About ${estMinutes(t.items.map(id => ({exerciseId:id, sets:3})))} min</p>
+   <ul class="list">${t.items.map((id, i) => `<li class="item" style="cursor:default"><div class="grow">${esc(S.ex.get(id)?.name || id)}</div><button class="ghost" onclick="tplMove(${i},-1)" aria-label="Move up">↑</button><button class="ghost" onclick="tplMove(${i},1)" aria-label="Move down">↓</button><button class="ghost danger" onclick="S.editTpl.items.splice(${i},1);renderTplSheet()" aria-label="Remove">✕</button></li>`).join('')}</ul>
+   <button class="block" onclick="pickExercise(id=>{S.editTpl.items.push(id);renderTplSheet()})">+ Add exercise</button>
+   <button class="primary block" style="margin-top:8px" onclick="(async()=>{const t=S.editTpl;closeSheet();if(await act(()=>saveTemplate(t)))toast('Template saved.')})()">Save template</button>
+   ${S.templates.some(x => x.id === t.id) ? `<button class="block danger" style="margin-top:8px" onclick="(async()=>{if(await confirmBox('Delete this template? Past workouts are not affected.'))await act(()=>deleteTemplate('${t.id}'))})()">Delete template</button>` : ''}`);
+}
+function tplMove(i, d) { const a = S.editTpl.items, j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; renderTplSheet(); }
+
+async function exportData(kind) {
+  try {
+    const text = kind === 'json' ? JSON.stringify(await buildBackup(), null, 1) : await buildCSV();
+    const name = `Gym backup ${localISO().slice(0, 16).replace('T', ' ').replace(':', '')}.${kind}`;
+    const file = new File([text], name, {type:kind === 'json' ? 'application/json' : 'text/csv'});
+    let shared = false;
+    if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file], title:name}); shared = true; } catch (e) { if (e.name === 'AbortError') return toast('Backup cancelled. Nothing was saved.', 'warn'); throw e; } }
+    if (!shared) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+    if (kind === 'json') await metaSet('lastBackup', localISO());
+    await refresh(); toast(`${esc(name)} is ready. Keep it in iCloud Drive.`);
+  } catch (e) { toast('Export failed: ' + esc(e.message), 'err'); }
+}
+async function importFile(file) {
+  if (!file) return;
+  let rep;
+  try {
+    if (file.size > 20e6) throw new Error('File is larger than 20 MB.');
+    const text = await file.text();
+    rep = /^\s*[{[]/.test(text) ? await restoreBackup(text) : await importCSV(text, {source:'import'});
+  } catch (e) { await refresh(); return toast('Import failed: ' + esc(e.message) + '. Nothing was changed.', 'err', null, 10000); }
+  await refresh();
+  openSheet(`<h3>Import finished</h3><dl class="kv"><dt>Added</dt><dd>${rep.added}</dd>${rep.updated ? `<dt>Updated</dt><dd>${rep.updated}</dd>` : ''}${rep.removed ? `<dt>Deleted (as in backup)</dt><dd>${rep.removed}</dd>` : ''}<dt>Already here</dt><dd>${rep.skipped}</dd>${rep.deletedSkipped ? `<dt>Previously deleted</dt><dd>${rep.deletedSkipped} (left deleted)</dd>` : ''}${rep.created.length ? `<dt>New exercises</dt><dd>${rep.created.map(esc).join(', ')}</dd>` : ''}</dl>
+   ${rep.other.length ? `<p class="small mute">${rep.other.slice(0, 10).map(esc).join('<br>')}</p>` : ''}
+   ${rep.conflicts.length ? `<div class="notice"><b>${rep.conflicts.length} conflict${rep.conflicts.length > 1 ? 's' : ''}</b><br>${rep.conflicts.slice(0, 10).map(esc).join('<br>')}</div>` : ''}
+   ${rep.errors.length ? `<div class="notice"><b>${rep.errors.length} item${rep.errors.length > 1 ? 's' : ''} not imported</b><br>${rep.errors.slice(0, 12).map(esc).join('<br>')}</div>` : ''}<button class="primary block" onclick="closeSheet()">Done</button>`);
+}
+function backupNudge() {
+  const n = pendingChanges(); if (!n) return '';
+  const d = S.lastBackup ? daysBetween(S.lastBackup.slice(0, 10), today()) : null;
+  if (n < 5 && d != null && d < 3) return '';
+  return `<div class="notice row"><span class="grow">${n} change${n === 1 ? '' : 's'} not in a backup yet${d != null ? ` (last backup ${d === 0 ? 'today' : d + ' day' + (d === 1 ? '' : 's') + ' ago'})` : ''}.</span><button class="ghost" onclick="exportData('json')">Back up</button></div>`;
+}
+
+/* ---------- rest timer (web), optionally mirrored to an iOS Clock timer ---------- */
+const T = {end:null, dur:0, int:null, ctx:null, done:false, nativeEnd:null};
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function persistTimer() { ls('gym.timer', T.end ? JSON.stringify({end:T.end, dur:T.dur, nativeEnd:T.nativeEnd}) : null); }
+function mirrorNative() { // sets the iOS timer to the same end time; iOS keeps one Clock timer, so this replaces rather than adds
+  if (!S.prefs.nativeTimer || !T.end) return;
+  const secs = Math.max(1, Math.round((T.end - Date.now()) / 1000));
+  T.nativeEnd = T.end; persistTimer();
+  openURL('shortcuts://run-shortcut?name=' + encodeURIComponent(S.prefs.shortcutName) + '&input=text&text=' + secs);
+}
+function openURL(u) { location.href = u; }
+function startTimer(secs) {
+  secs = Math.max(5, Math.round(secs)); T.dur = secs; T.end = Date.now() + secs * 1000; T.done = false; persistTimer();
+  try { T.ctx = T.ctx || new (window.AudioContext || window.webkitAudioContext)(); T.ctx.resume(); } catch (e) {}
+  clearInterval(T.int); T.int = setInterval(tickTimer, 250); tickTimer(); mirrorNative();
+}
+function extendTimer(s) { if (!T.end) return; T.end = Math.max(T.end, Date.now()) + s * 1000; T.done = false; persistTimer(); tickTimer(); mirrorNative(); }
+function stopTimer() {
+  const nat = T.nativeEnd && T.nativeEnd > Date.now() ? T.nativeEnd : null;
+  T.end = null; T.nativeEnd = null; clearInterval(T.int); persistTimer(); $('#timerbar').style.display = 'none';
+  if (nat) toast(`The iOS timer is still running until ${fmtTime(localISO(new Date(nat)))}. Stop it in Clock if you want.`, 'warn', null, 8000);
+}
+function beep() {
+  try { const c = T.ctx; if (c) [0, .35, .7].forEach(o => { const g = c.createGain(), os = c.createOscillator(); os.frequency.value = 880; g.gain.setValueAtTime(.0001, c.currentTime + o); g.gain.exponentialRampToValueAtTime(.4, c.currentTime + o + .02); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + o + .25); os.connect(g).connect(c.destination); os.start(c.currentTime + o); os.stop(c.currentTime + o + .3); }); } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+function tickTimer() {
+  const bar = $('#timerbar'); if (!T.end) { bar.style.display = 'none'; return; }
+  const left = (T.end - Date.now()) / 1000;
+  if (left <= 0 && !T.done) { T.done = true; if (document.visibilityState === 'visible') beep(); }
+  if (left < -120) { T.nativeEnd = null; return stopTimer(); }
+  bar.style.display = 'block'; bar.className = T.done ? 'done' : '';
+  bar.innerHTML = `<div class="card"><span class="t" role="timer">${T.done ? 'Go' : fmtSecs(left)}</span><span class="grow small">${T.done ? 'Rest finished at ' + fmtTime(localISO(new Date(T.end))) : 'Rest · ' + restLabel(T.dur)}${T.nativeEnd ? ' · iOS timer set' : ''}</span>
+    <button onclick="extendTimer(30)" aria-label="Add 30 seconds">+30</button><button onclick="startTimer(T.dur)" aria-label="Restart">↺</button><button onclick="stopTimer()" aria-label="Stop timer">✕</button></div>`;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tickTimer(); });
+
+/* ---------- start-up ---------- */
+async function linkMigratedSessions() { // after v1 -> v2: attach that day's entries to slots by exact exercise, each entry once
+  const todo = S.sessions.filter(s => s.needsLink); if (!todo.length) return;
+  for (const s of todo) {
+    const used = new Set(), updates = [];
+    for (const sl of s.slots) {
+      let need = sl.target.sets;
+      for (const r of S.records.filter(r => dayOf(r.ts) === s.needsLink && !r.sessionId).reverse()) {
+        if (need <= 0) break;
+        if (r.exerciseId === sl.exerciseId && !used.has(r.id)) { used.add(r.id); need -= r.cardio ? 1 : r.sets; updates.push({...r, sessionId:s.id, slotId:sl.id}); }
+      }
+    }
+    await tx(['records','sessions'], 'readwrite', t => { for (const r of updates) t.objectStore('records').put(r); const ns = {...s}; delete ns.needsLink; t.objectStore('sessions').put(ns); });
+  }
+  await reload();
+}
+async function init() {
+  try {
+    db = await openDB();
+    const exCount = await rq(db.transaction('exercises').objectStore('exercises').count());
+    if (!exCount) await tx(['exercises','templates'], 'readwrite', t => { SEED.forEach(e => t.objectStore('exercises').add(e)); SEED_TEMPLATES.forEach((x, i) => t.objectStore('templates').add({...x, order:i})); });
+    await reload();
+    await linkMigratedSessions();
+    const legacy = ls('gym.useShortcut'); if (legacy === '1' && !(await metaGet('prefs'))) { await metaSet('prefs', {...DEFAULT_PREFS, nativeTimer:true}); await reload(); }
+    if (navigator.storage && navigator.storage.persist) { try { S.persist = await navigator.storage.persisted() || await navigator.storage.persist(); } catch (e) {} }
+    try { const st = JSON.parse(ls('gym.timer') || 'null'); if (st && st.end > Date.now() - 120000) { Object.assign(T, st); T.int = setInterval(tickTimer, 250); } } catch (e) {}
+    if (chan) chan.onmessage = async () => { if (sheetOpen()) { await reload(); toast('Updated from another window.', 'warn'); } else await refresh(); };
+    if (navigator.locks) navigator.locks.request('gym-window:' + DB_NAME, {ifAvailable:true}, lock => { if (!lock) { S.otherWindow = true; render(); return; } return new Promise(() => {}); });
+    window.addEventListener('gym-db-closed', () => { $('#view').innerHTML = '<h1>Update ready</h1><div class="notice">A newer version of the app was opened in another window. Close this window and use that one. Nothing has been lost.</div>'; });
+    render();
+    window.__ready = true;
+  } catch (e) {
+    console.error(e);
+    $('#view').innerHTML = `<h1>Storage problem</h1><div class="notice">${esc(e.message)}</div><p>Nothing has been changed. Close other copies of the app and reopen it. Private Browsing can stop storage working. If this continues, restore from your latest backup.</p>`;
+    window.__ready = 'error';
+  }
+}
+$('#sheetwrap').addEventListener('click', e => { if (e.target.id === 'sheetwrap') closeSheet(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+init();
+
+</script>
+</body>
+</html>
